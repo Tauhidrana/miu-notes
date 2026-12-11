@@ -707,3 +707,31 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/admin/login");
 }
+
+/**
+ * Sends a password reset email.
+ *
+ * Supabase always reports success, whether or not the address exists, so the
+ * caller cannot use the response to find out which accounts are registered.
+ * The message below reflects that.
+ */
+export async function requestPasswordReset(email: string) {
+  try {
+    const supabase = await createClientServer();
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://miu-notes.vercel.app"}/admin/reset-password`,
+      },
+    );
+
+    if (error) {
+      return { ok: false as const, error: error.message };
+    }
+
+    return { ok: true as const };
+  } catch (error) {
+    return toErrorResult(error);
+  }
+}

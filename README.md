@@ -69,7 +69,13 @@ study — no login required.
 | Database  | Supabase Postgres (PostgREST + RLS)      |
 | Auth      | Supabase Auth (email + password)         |
 | Storage   | Supabase Storage — public `notes` bucket |
-| Hosting   | Vercel                                   |
+| Hosting   | Vercel — `sin1` region (`vercel.json`)  |
+
+The Vercel functions run in Singapore because the Supabase project does. The
+default region was `iad1` (Virginia), which put a trans-Pacific round trip in
+front of every database call; moving the functions next to the database cut
+the admin page timings roughly in half. Change `regions` in `vercel.json` if
+the Supabase project is ever moved to another region.
 
 ### Branding
 
@@ -182,6 +188,19 @@ node scripts/create-admin.mjs "you@example.com" "your-password"
 The script creates the account and sets `profiles.is_admin = true`. Pass the
 password on the command line for the one-off run — it is never written to a
 file, so it cannot be committed by accident.
+
+### Forgotten passwords
+
+The login screen has a **Forgot your password?** link. It sends a reset email
+through Supabase, and the link opens `/admin/reset-password`, where a new
+password can be chosen.
+
+Supabase restricts where a recovery link may redirect to, and the project
+allows the site origin only — so the link lands on the site root with the
+session tokens in the URL fragment. A small client component notices that
+fragment and forwards the visitor to the reset screen. Both steps live in
+`src/components/recovery-redirect.tsx` and
+`src/components/admin/password-reset-form.tsx`.
 
 ### 5. Run the development server
 

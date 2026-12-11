@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Loader2 } from "lucide-react";
-import { signIn } from "@/app/admin/actions";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { requestPasswordReset, signIn } from "@/app/admin/actions";
 
 /**
  * Admin sign-in form.
@@ -18,6 +18,22 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const [resetSent, setResetSent] = useState(false);
+  const [resetPending, startResetTransition] = useTransition();
+
+  function handleReset(event: React.FormEvent) {
+    event.preventDefault();
+    setError("");
+
+    startResetTransition(async () => {
+      const result = await requestPasswordReset(email);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setResetSent(true);
+    });
+  }
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -88,6 +104,19 @@ export function LoginForm() {
         </div>
       ) : null}
 
+      {resetSent ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
+        >
+          <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            If that address has an account, a reset link is on its way. Open it
+            on this device to choose a new password.
+          </span>
+        </div>
+      ) : null}
+
       <button
         type="submit"
         disabled={pending}
@@ -102,6 +131,17 @@ export function LoginForm() {
           "Sign in"
         )}
       </button>
+
+      {!resetSent ? (
+        <button
+          type="button"
+          onClick={handleReset}
+          disabled={resetPending || email.trim() === ""}
+          className="w-full text-center text-sm font-medium text-brand-blue transition-colors hover:text-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {resetPending ? "Sending…" : "Forgot your password?"}
+        </button>
+      ) : null}
     </form>
   );
 }

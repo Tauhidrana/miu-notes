@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { RecoveryRedirect } from "@/components/recovery-redirect";
 
 /**
  * Layout for all public (student-facing) pages.
@@ -12,6 +13,7 @@ export default function PublicLayout({
 }) {
   return (
     <>
+      <RecoveryRedirect />
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />

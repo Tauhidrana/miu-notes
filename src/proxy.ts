@@ -107,10 +107,14 @@ export async function proxy(request: NextRequest) {
   // is only called on `/admin` routes — a public page never pays for it.
   // -------------------------------------------------------------------
 
-  // The login and forbidden screens must stay reachable for signed-out
-  // visitors, otherwise redirecting to them would loop forever.
+  // The login, password reset and forbidden screens must stay reachable for
+  // signed-out visitors, otherwise redirecting to them would loop forever.
+  // The reset screen in particular is opened from the recovery email, before
+  // the owner has a session.
   const isAuthPage =
-    pathname === "/admin/login" || pathname === "/admin/forbidden";
+    pathname === "/admin/login" ||
+    pathname === "/admin/forbidden" ||
+    pathname === "/admin/reset-password";
   if (isAuthPage) {
     return response;
   }

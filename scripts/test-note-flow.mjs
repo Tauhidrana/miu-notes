@@ -52,72 +52,112 @@ const admin = await createTestSession({ email: ADMIN_EMAIL });
 /* Locate the server action ids                                         */
 /* ------------------------------------------------------------------ */
 async function findActionIds() {
-  const html = await fetch(`${BASE}/admin/notes/new`, {
-    headers: { cookie: admin.cookie },
-  }).then((r) => r.text());
+  const found = new Map();
+  const pattern = /createServerReference\)\("([0-9a-f]{30,64})"[^)]*?"([A-Za-z_$][\w$]*)"/g;
 
-  // Next.js embeds the action ids in the client reference manifest.
-  const ids = new Map();
-  const pattern = /"([0-9a-f]{40,})"/g;
-  let match;
-  while ((match = pattern.exec(html)) !== null) {
-    ids.set(match[1], true);
-  }
-  return [...ids.keys()];
-}
+  // The action ids are not in the HTML — they live in the client chunks that
+  // a page loads. Each one registers its action with a
+  // `createServerReference("<id>", …, "<name>")` call, so the chunks are
+  // fetched and scanned for that pattern.
+  //
+  // The ids are resolved from the running deployment rather than from a local
+  // build, because the two differ: the id is derived from the build, so a
+  // local `next build` and the deployed build produce different ids and the
+  // deployment answers 409 "Server Action unavailable" for a local id.
+  //
+  // The pages are scanned in turn because the actions are split across
+  // them: the create form lives on the new-note page, the list actions on
+  // the notes list, and the edit actions on the edit-note page.
+  const pages = [
+    "/admin/notes/new",
+    "/admin/notes",
+    "/admin",
+  ];
 
-/**
- * Resolves a server action id to the opaque id the browser sends in the
- * `Next-Action` header.
- *
- * The production build records the mapping in the server-reference manifest.
- * The dev server generates ids per worker instead, so the dev chunks are
- * scanned for the `createServerReference("<id>", …, "<name>")` call instead.
- */
-function loadActionIds() {
-  const groups = [];
+  for (const page of pages) {
+    const html = await fetch(`${BASE}${page}`, {
+      headers: { cookie: admin.cookie },
+    }).then((r) => r.text());
 
-  // 1. The dev chunks. In dev mode Next.js generates the action ids per
-  //    worker and records them next to the action name. Several worker
-  //    copies can exist with different ids, so every complete registry is
-  //    kept and tried in turn — the running server only accepts one of them.
-  try {
-    const walk = (dir) =>
-      readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-        entry.isDirectory()
-          ? walk(`${dir}/${entry.name}`)
-          : [`${dir}/${entry.name}`],
-      );
-
-    const required = [
-      "createNote",
-      "updateNote",
-      "deleteNote",
-      "replaceNoteFile",
-      "setNotePublished",
+    const chunks = [
+      ...new Set([...html.matchAll(/\/_next\/static\/[^"\\ ]+\.js/g)].map((m) => m[0])),
     ];
 
-    for (const file of walk(".next/dev/server")) {
-      if (!/\.js$/.test(file)) continue;
-      const text = readFileSync(file, "utf8");
-      if (!text.includes("__next_internal_action_entry")) continue;
-
-      const found = new Map();
-      const pattern = /"([0-9a-f]{30,64})":\{"name":"([^"]+)"\}/g;
+    for (const chunk of chunks) {
+      const text = await fetch(`${BASE}${chunk}`).then((r) => r.text());
       let match;
       while ((match = pattern.exec(text)) !== null) {
         const [, id, name] = match;
         if (name.startsWith("$$")) continue;
         if (!found.has(name)) found.set(name, id);
       }
-
-      if (required.every((name) => found.has(name))) groups.push(found);
     }
-  } catch {
-    // The dev folder is optional.
   }
 
-  // 2. The production manifest, used when the dev chunks are absent.
+  return found;
+}
+
+/**
+ * Collects every server action id the running deployment accepts.
+ *
+ * The live deployment is the source of truth. The local build artifacts are
+ * only consulted as a fallback for the dev server, where the action ids are
+ * generated per worker.
+ */
+async function loadActionIds() {
+  const groups = [];
+
+  // 1. The live deployment.
+  try {
+    const live = await findActionIds();
+    if (live.size) groups.push(live);
+  } catch {
+    // The page may not be reachable — fall back to the local artifacts.
+  }
+
+  // 2. The dev chunks. In dev mode Next.js generates the action ids per
+  //    worker and records them next to the action name. Several worker
+  //    copies can exist with different ids, so every complete registry is
+  //    kept and tried in turn — the running server only accepts one of them.
+  if (!groups.length) {
+    try {
+      const walk = (dir) =>
+        readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+          entry.isDirectory()
+            ? walk(`${dir}/${entry.name}`)
+            : [`${dir}/${entry.name}`],
+        );
+
+      const required = [
+        "createNote",
+        "updateNote",
+        "deleteNote",
+        "replaceNoteFile",
+        "setNotePublished",
+      ];
+
+      for (const file of walk(".next/dev/server")) {
+        if (!/\.js$/.test(file)) continue;
+        const text = readFileSync(file, "utf8");
+        if (!text.includes("__next_internal_action_entry")) continue;
+
+        const found = new Map();
+        const pattern = /"([0-9a-f]{30,64})":\{"name":"([^"]+)"\}/g;
+        let match;
+        while ((match = pattern.exec(text)) !== null) {
+          const [, id, name] = match;
+          if (name.startsWith("$$")) continue;
+          if (!found.has(name)) found.set(name, id);
+        }
+
+        if (required.every((name) => found.has(name))) groups.push(found);
+      }
+    } catch {
+      // The dev folder is optional.
+    }
+  }
+
+  // 3. The production manifest, used when the dev chunks are absent.
   if (!groups.length) {
     for (const path of [
       ".next/server/server-reference-manifest.json",
@@ -140,14 +180,14 @@ function loadActionIds() {
 
   if (!groups.length) {
     throw new Error(
-      "Could not resolve any server action ids. Run `npm run build` or `npm run dev` first.",
+      "Could not resolve any server action ids. Start the app or check that the deployment is reachable.",
     );
   }
 
   return groups;
 }
 
-const ACTION_REGISTRIES = loadActionIds();
+const ACTION_REGISTRIES = await loadActionIds();
 let activeRegistry = ACTION_REGISTRIES[0];
 
 /**
@@ -180,10 +220,15 @@ async function callAction(pagePath, actionName, args) {
 
     const text = await response.text();
 
-    // A rejected id answers with 409 and "Server Action unavailable".
-    const accepted = !(
-      response.status === 409 && /Server Action unavailable/i.test(text)
-    );
+    // An id the server does not know is rejected before the action runs. The
+    // rejection comes in two shapes: 409 "Server Action unavailable" when the
+    // id exists but the action is gone, and 400 "Invalid Server Action
+    // request" when the id is unknown altogether. Both mean the id is wrong.
+    const rejected =
+      (response.status === 409 && /Server Action unavailable/i.test(text)) ||
+      (response.status === 400 && /Invalid Server Action request/i.test(text));
+
+    const accepted = !rejected;
 
     return { status: response.status, text, accepted };
   };
@@ -201,7 +246,47 @@ async function callAction(pagePath, actionName, args) {
     }
   }
 
+  // The action may not be in any registry yet — the edit-note page is only
+  // reachable once a note exists, so its actions cannot be discovered
+  // up front. In that case the page itself is scanned for the id.
+  if (!result.accepted) {
+    const discovered = await discoverActionId(pagePath, actionName);
+    if (discovered) {
+      const candidate = await attempt(new Map([[actionName, discovered]]));
+      if (candidate.accepted) result = candidate;
+    }
+  }
+
   return { status: result.status, text: result.text };
+}
+
+/**
+ * Finds the id of a single action in the client chunks of one page.
+ *
+ * Each action registers itself with a
+ * `createServerReference("<id>", …, "<name>")` call inside the chunk that
+ * imports it.
+ */
+async function discoverActionId(pagePath, actionName) {
+  const html = await fetch(`${BASE}${pagePath}`, {
+    headers: { cookie: admin.cookie },
+  }).then((r) => r.text());
+
+  const chunks = [
+    ...new Set([...html.matchAll(/\/_next\/static\/[^"\\ ]+\.js/g)].map((m) => m[0])),
+  ];
+
+  const pattern = new RegExp(
+    `createServerReference\\)\\("([0-9a-f]{30,64})"[^)]*?"${actionName}"`,
+  );
+
+  for (const chunk of chunks) {
+    const text = await fetch(`${BASE}${chunk}`).then((r) => r.text());
+    const match = text.match(pattern);
+    if (match) return match[1];
+  }
+
+  return null;
 }
 
 /** Uploads bytes to Storage with the admin's token. */
@@ -661,10 +746,17 @@ const leftoverObjects = await fetch(
     body: JSON.stringify({ limit: 1000, prefix: "" }),
   },
 ).then((r) => r.json());
+
+// The check is scoped to the objects this run created. The bucket is shared
+// with every other suite and with real uploads, so asserting that it is
+// completely empty would fail on anything else that is legitimately there.
+const ownObjects = (leftoverObjects ?? []).filter((object) =>
+  cleanupObjects.includes(object.name),
+);
 check(
   "no orphan objects are left behind",
-  (leftoverObjects?.length ?? 0) === 0,
-  `${leftoverObjects?.length ?? 0} left`,
+  ownObjects.length === 0,
+  `${ownObjects.length} left`,
 );
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
