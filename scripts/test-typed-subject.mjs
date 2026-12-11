@@ -9,12 +9,14 @@
  *   4. The site shows nothing else — no leftover probe subjects or notes.
  *
  * Usage:
- *   node scripts/test-typed-subject.mjs <admin-email> <admin-password>
+ *   node scripts/test-typed-subject.mjs [admin-email]
  *
- * The password is passed on the command line for the one-off run and is
- * never written to a file.
+ * The admin session is minted through the Supabase admin API when no
+ * password is supplied, so no credential has to be passed on the command
+ * line or stored in the repository.
  */
 import { readFileSync } from "node:fs";
+import { createTestSession } from "./lib/test-session.mjs";
 
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
@@ -28,9 +30,9 @@ const env = Object.fromEntries(
 
 const [email, password] = process.argv.slice(2);
 
-if (!email || !password) {
+if (!email) {
   console.error(
-    "Usage: node scripts/test-typed-subject.mjs <admin-email> <admin-password>",
+    "Usage: node scripts/test-typed-subject.mjs [admin-email]",
   );
   process.exit(1);
 }
@@ -97,13 +99,25 @@ async function main() {
   const adminClient = createClient(url, anonKey, {
     auth: { persistSession: false },
   });
-  const { data: session, error: signInError } =
-    await adminClient.auth.signInWithPassword({ email, password });
 
-  if (signInError || !session) {
-    console.error("Sign-in failed:", signInError?.message);
+  // A password grant is used when one is supplied. Otherwise the session is
+  // minted through the Supabase admin API and installed on the client, so
+  // the rest of the script can use it exactly like a browser session.
+  const minted = await createTestSession({ email, password });
+  if (!minted.accessToken) {
+    console.error("Sign-in failed");
     process.exit(1);
   }
+  adminClient.auth.setSession({
+    access_token: minted.accessToken,
+    refresh_token: minted.accessToken,
+    expires_in: 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    token_type: "bearer",
+    user: minted.user,
+  });
+
+  const session = { user: minted.user };
   console.log(`Signed in as ${session.user.email}\n`);
 
   const { data: profile } = await service

@@ -14,11 +14,13 @@ export const SITE = {
 /**
  * Copyright year rendered in the footer.
  *
- * Resolved once at module load so the value is stable across prerenders —
- * calling `new Date()` inside a Server Component trips Next.js's
- * "unstable value" prerender check.
+ * The value is injected at build time by `next.config.ts` (see the `env`
+ * block) so it is a plain literal in the bundle. Calling `new Date()` here
+ * instead would make the year differ between the prerender worker and the
+ * render worker, which Next.js's Cache Components check flags as an unstable
+ * value and can fail the build intermittently.
  */
-export const SITE_COPY_YEAR = new Date().getFullYear();
+export const SITE_COPY_YEAR = Number(process.env.NEXT_PUBLIC_SITE_COPY_YEAR);
 
 /** Main navigation shown in the header. Admin lives in the footer only. */
 export const NAV_LINKS = [
@@ -35,27 +37,52 @@ export const NON_DEPARTMENTAL_SLUG = "non-departmental";
 export const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 export type Semester = (typeof SEMESTERS)[number];
 
-/** File types accepted by the admin uploader and the storage bucket. */
+/**
+ * File types accepted by the admin uploader.
+ *
+ * This list must stay in step with the `allowed_mime_types` of the `notes`
+ * bucket, which is set in `supabase/migrations/`. A type allowed here but
+ * rejected by the bucket would fail at upload time with a confusing message.
+ */
 export const ALLOWED_MIME_TYPES = [
   "application/pdf",
+  "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "image/png",
   "image/jpeg",
+  "image/webp",
 ] as const;
 
+/**
+ * The largest file the uploader accepts, in bytes.
+ *
+ * The Storage bucket enforces the same limit. The client checks it before
+ * the upload starts so an oversized file is refused immediately rather than
+ * after a long transfer.
+ */
 export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 
-export const FILE_ACCEPT_ATTR = ".pdf,.docx,.pptx,.png,.jpg,.jpeg";
+/** The `accept` attribute for the file input. */
+export const FILE_ACCEPT_ATTR =
+  ".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp";
 
 /** Human-readable labels for the file extensions we support. */
 export const FILE_TYPE_LABEL: Record<string, string> = {
   pdf: "PDF",
+  doc: "DOC",
   docx: "DOCX",
+  ppt: "PPT",
   pptx: "PPTX",
+  xls: "XLS",
+  xlsx: "XLSX",
   png: "PNG",
   jpg: "JPG",
   jpeg: "JPG",
+  webp: "WEBP",
 };
 
 /** Converts a stored file path into a short, friendly extension label. */

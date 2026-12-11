@@ -13,9 +13,11 @@ import { Download, Maximize2, Minimize2, X } from "lucide-react";
  */
 export function PdfViewer({
   url,
+  downloadHref,
   fileName,
 }: {
   url: string;
+  downloadHref?: string;
   fileName: string;
 }) {
   const [fullscreen, setFullscreen] = useState(false);
@@ -64,8 +66,8 @@ export function PdfViewer({
         </p>
 
         <a
-          href={url}
-          download
+          href={downloadHref ?? url}
+          download={downloadHref ? fileName : undefined}
           className="inline-flex items-center gap-1.5 rounded-xl border border-border-soft bg-white px-3 py-2 text-xs font-semibold text-brand-black transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
         >
           <Download aria-hidden="true" className="h-3.5 w-3.5" />
@@ -115,8 +117,8 @@ export function PdfViewer({
               Download the file and open it with any PDF reader.
             </p>
             <a
-              href={url}
-              download
+              href={downloadHref ?? url}
+              download={downloadHref ? fileName : undefined}
               className="mt-2 inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
             >
               <Download aria-hidden="true" className="h-4 w-4" />
@@ -137,8 +139,8 @@ export function PdfViewer({
                 Inline preview is unavailable
               </p>
               <a
-                href={url}
-                download
+                href={downloadHref ?? url}
+                download={downloadHref ? fileName : undefined}
                 className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
               >
                 <Download aria-hidden="true" className="h-4 w-4" />

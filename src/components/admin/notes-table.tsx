@@ -25,7 +25,7 @@ import {
   formatCount,
   formatDate,
 } from "@/lib/constants";
-import type { Department, NoteWithRelations, Subject } from "@/lib/types";
+import type { Department, NoteWithRelations } from "@/lib/types";
 
 type Filters = {
   q: string;
@@ -43,7 +43,6 @@ type Filters = {
 export function NotesTable({
   notes,
   departments,
-  subjects,
   total,
   page,
   totalPages,
@@ -51,7 +50,6 @@ export function NotesTable({
 }: {
   notes: NoteWithRelations[];
   departments: Department[];
-  subjects: Subject[];
   total: number;
   page: number;
   totalPages: number;

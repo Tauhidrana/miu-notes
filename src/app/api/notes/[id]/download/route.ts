@@ -2,62 +2,78 @@ import { NextResponse } from "next/server";
 import { createClientServer } from "@/lib/supabase/server";
 
 /**
- * GET /api/notes/:id/download
+ * GET / POST /api/notes/:id/download
  *
- * Streams the note file from Storage and increments the download counter via
- * the SECURITY DEFINER `increment_download` RPC. The counter is bumped only
- * when a published note is actually served.
+ * Counts a download for a published note.
+ *
+ * The file bytes themselves are NOT served from here. They come straight from
+ * the Supabase Storage CDN, because a Vercel function cannot carry a response
+ * body above ~4.5 MB and a large lecture PDF would simply fail to download.
+ *
+ * This route exists so the counter can still be incremented: the public note
+ * page fires a request when the student clicks Download, and this handler
+ * runs the SECURITY DEFINER `increment_download` RPC.
  */
+async function countDownload(noteId: string) {
+  const supabase = await createClientServer();
+
+  const { data: note, error } = await supabase
+    .from("notes")
+    .select("id")
+    .eq("id", noteId)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (error || !note) {
+    return { ok: false as const, status: 404, message: "Note not found." };
+  }
+
+  // The counter is incremented through the safe RPC.
+  const { data, error: rpcError } = await supabase.rpc("increment_download", {
+    note_id: note.id,
+  });
+
+  if (rpcError) {
+    return {
+      ok: false as const,
+      status: 500,
+      message: "Could not record the download.",
+    };
+  }
+
+  return { ok: true as const, status: 200, downloads: data ?? 0 };
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const supabase = await createClientServer();
+  const result = await countDownload(id);
 
-  const { data: note, error } = await supabase
-    .from("notes")
-    .select("id, file_path, file_name, mime_type, is_published")
-    .eq("id", id)
-    .eq("is_published", true)
-    .maybeSingle();
-
-  if (error) {
+  if (!result.ok) {
     return NextResponse.json(
-      { error: "Could not load the note." },
-      { status: 500 },
+      { error: result.message },
+      { status: result.status },
     );
   }
 
-  if (!note) {
-    return NextResponse.json({ error: "Note not found." }, { status: 404 });
-  }
+  return NextResponse.json({ downloads: result.downloads });
+}
 
-  // Fetch the file bytes from the public storage bucket.
-  const { data: file, error: fileError } = await supabase.storage
-    .from("notes")
-    .download(note.file_path);
+export async function POST(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const result = await countDownload(id);
 
-  if (fileError || !file) {
+  if (!result.ok) {
     return NextResponse.json(
-      { error: "The file is temporarily unavailable." },
-      { status: 404 },
+      { error: result.message },
+      { status: result.status },
     );
   }
 
-  // Increment the download counter through the safe RPC.
-  await supabase.rpc("increment_download", { note_id: note.id });
-
-  const buffer = await file.arrayBuffer();
-
-  return new NextResponse(buffer, {
-    headers: {
-      "Content-Type": note.mime_type ?? "application/octet-stream",
-      "Content-Length": String(buffer.byteLength),
-      "Content-Disposition": `attachment; filename="${encodeURIComponent(
-        note.file_name,
-      )}"`,
-      "Cache-Control": "private, max-age=0, must-revalidate",
-    },
-  });
+  return NextResponse.json({ downloads: result.downloads });
 }

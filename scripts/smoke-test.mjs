@@ -12,6 +12,7 @@
  * Run with: node scripts/smoke-test.mjs
  */
 import { readFileSync } from "node:fs";
+import { createTestSession } from "./lib/test-session.mjs";
 
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
@@ -325,27 +326,28 @@ if (!subject) {
 
   // Sign in as the test admin to get a real authenticated JWT, then flip
   // is_admin off to simulate a normal signed-in student.
-  const signIn = await fetch(`${url}/auth/v1/token?grant_type=password`, {
-    method: "POST",
-    headers: {
-      apikey: anonKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  // Get a real authenticated JWT for the admin, then flip is_admin off to
+  // simulate a normal signed-in student.
+  //
+  // A password grant is used when one is supplied. Otherwise the session is
+  // minted through the Supabase admin API, which avoids keeping a password
+  // in the repository and still produces exactly the JWT a browser would get.
+  let session = null;
+  try {
+    session = await createTestSession({
       email: process.env.ADMIN_EMAIL ?? "tauhidrana00@gmail.com",
       password: process.env.ADMIN_PASSWORD,
-    }),
-  });
+    });
+  } catch (error) {
+    check("test admin can sign in", false, error.message);
+  }
 
-  if (!signIn.ok) {
-    check("test admin can sign in", false, await signIn.text());
-  } else {
-    const session = await signIn.json();
+  if (session?.accessToken) {
     check("test admin can sign in", true);
 
     const userHeaders = {
       apikey: anonKey,
-      Authorization: `Bearer ${session.access_token}`,
+      Authorization: `Bearer ${session.accessToken}`,
       "Content-Type": "application/json",
     };
 
@@ -356,6 +358,7 @@ if (!subject) {
       headers: adminHeaders,
       body: JSON.stringify({ is_admin: false }),
     });
+
 
     const studentInsert = await rest("notes", {
       method: "POST",
@@ -395,6 +398,7 @@ if (!subject) {
         headers: {
           apikey: anonKey,
           Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${session.accessToken}`,
           "Content-Type": "application/pdf",
         },
         body: "student attempt",

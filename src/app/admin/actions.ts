@@ -401,20 +401,42 @@ export type NoteInput = {
 };
 
 export type NoteUploadInput = NoteInput & {
-  file: File;
+  /**
+   * The storage path of a file that was already uploaded by the browser.
+   *
+   * The upload itself happens straight from the browser to Supabase Storage
+   * so it never passes through a Vercel function — that is what keeps large
+   * PDFs working. The server action only records where the file landed.
+   */
+  file: {
+    path: string;
+    name: string;
+    size: number;
+    mime_type?: string | null;
+  };
 };
 
-/** Builds a unique, readable storage path for an uploaded file. */
-function buildStoragePath(noteId: string, fileName: string): string {
-  const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
-  return `${noteId}/${Date.now()}-${safeName}`;
+/** Removes a stored object, ignoring failures. */
+async function removeStoredFile(
+  supabase: Awaited<ReturnType<typeof createClientServer>>,
+  path: string | null | undefined,
+) {
+  if (!path) return;
+  try {
+    await supabase.storage.from("notes").remove([path]);
+  } catch {
+    // Best-effort cleanup — a sweep removes anything left behind.
+  }
 }
 
 /**
- * Creates a note and uploads its file.
+ * Creates a note whose file was already uploaded by the browser.
  *
- * The database row is inserted first so the storage path can reference the
- * note id. If the upload fails the row is removed again, leaving no orphan.
+ * The bytes went straight from the browser to Supabase Storage, so this
+ * action only writes the database row. That keeps the request body tiny and
+ * lets files of any size through — the previous implementation streamed the
+ * file through this action, which Vercel rejects above ~4.5 MB and which the
+ * Server Action body limit rejects above 1 MB.
  */
 export async function createNote(input: NoteUploadInput) {
   try {
@@ -423,13 +445,13 @@ export async function createNote(input: NoteUploadInput) {
 
     const title = input.title.trim();
     if (!title) return { ok: false as const, error: "Title is required." };
-    if (!input.file || input.file.size === 0) {
+    if (!input.file?.path || input.file.size === 0) {
       return { ok: false as const, error: "Please choose a file to upload." };
     }
     if (input.file.size > MAX_FILE_SIZE_BYTES) {
       return {
         ok: false as const,
-        error: "File is larger than the 50 MB limit.",
+        error: `File is larger than the ${Math.floor(MAX_FILE_SIZE_BYTES / (1024 * 1024))} MB limit.`,
       };
     }
 
@@ -444,50 +466,28 @@ export async function createNote(input: NoteUploadInput) {
       subjectId = resolved.id;
     }
 
-    // 2. Insert the note row.
+    // 2. Insert the note row, pointing at the object the browser uploaded.
     const { data: note, error: insertError } = await supabase
       .from("notes")
       .insert({
         title,
         description: input.description?.trim() || null,
         subject_id: subjectId,
-        file_path: "pending",
+        file_path: input.file.path,
         file_name: input.file.name,
         file_size: input.file.size,
-        mime_type: input.file.type || null,
+        mime_type: input.file.mime_type ?? null,
         tags: input.tags ?? [],
         is_published: input.is_published,
       })
       .select("id")
       .single();
 
-    if (insertError || !note) throw insertError ?? new Error("Insert failed.");
-
-    // 3. Upload the file to storage.
-    const filePath = buildStoragePath(note.id, input.file.name);
-    const { error: uploadError } = await supabase.storage
-      .from("notes")
-      .upload(filePath, input.file, {
-        contentType: input.file.type || "application/octet-stream",
-        upsert: false,
-      });
-
-    if (uploadError) {
-      // Roll back the row so we do not leave a note without a file.
-      await supabase.from("notes").delete().eq("id", note.id);
-      throw uploadError;
-    }
-
-    // 4. Point the note at the uploaded object.
-    const { error: updateError } = await supabase
-      .from("notes")
-      .update({ file_path: filePath })
-      .eq("id", note.id);
-
-    if (updateError) {
-      await supabase.storage.from("notes").remove([filePath]);
-      await supabase.from("notes").delete().eq("id", note.id);
-      throw updateError;
+    if (insertError || !note) {
+      // The upload already succeeded, so the object must be cleaned up or it
+      // stays in the bucket forever with nothing pointing at it.
+      await removeStoredFile(supabase, input.file.path);
+      throw insertError ?? new Error("Insert failed.");
     }
 
     revalidatePath("/admin/notes");
@@ -563,18 +563,26 @@ export async function setNotePublished(id: string, isPublished: boolean) {
  * Replaces the file attached to an existing note.
  * The old file is removed from storage once the new one is uploaded.
  */
-export async function replaceNoteFile(id: string, file: File) {
+export async function replaceNoteFile(
+  id: string,
+  file: {
+    path: string;
+    name: string;
+    size: number;
+    mime_type?: string | null;
+  },
+) {
   try {
     await requireAdmin();
     const supabase = await createClientServer();
 
-    if (!file || file.size === 0) {
+    if (!file?.path || file.size === 0) {
       return { ok: false as const, error: "Please choose a file to upload." };
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
       return {
         ok: false as const,
-        error: "File is larger than the 50 MB limit.",
+        error: `File is larger than the ${Math.floor(MAX_FILE_SIZE_BYTES / (1024 * 1024))} MB limit.`,
       };
     }
 
@@ -586,28 +594,19 @@ export async function replaceNoteFile(id: string, file: File) {
 
     if (fetchError || !note) throw fetchError ?? new Error("Note not found.");
 
-    const filePath = buildStoragePath(note.id, file.name);
-    const { error: uploadError } = await supabase.storage
-      .from("notes")
-      .upload(filePath, file, {
-        contentType: file.type || "application/octet-stream",
-        upsert: false,
-      });
-
-    if (uploadError) throw uploadError;
-
     const { error: updateError } = await supabase
       .from("notes")
       .update({
-        file_path: filePath,
+        file_path: file.path,
         file_name: file.name,
         file_size: file.size,
-        mime_type: file.type || null,
+        mime_type: file.mime_type ?? null,
       })
       .eq("id", id);
 
     if (updateError) {
-      await supabase.storage.from("notes").remove([filePath]);
+      // The new object is not referenced by anything — remove it again.
+      await removeStoredFile(supabase, file.path);
       throw updateError;
     }
 

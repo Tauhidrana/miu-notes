@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { createClientServer } from "@/lib/supabase/server";
+import { inlineFileUrl } from "@/lib/storage-url";
 
 /**
  * GET /api/notes/:id/file
  *
- * Streams a note file inline (Content-Disposition: inline) so it can be
- * rendered by the in-browser PDF viewer. Unlike /download this does NOT
- * increment the download counter — that only happens on an explicit
- * download action.
+ * Redirects to the file on the Supabase Storage CDN.
+ *
+ * The bytes are deliberately not proxied through this route. Vercel rejects
+ * a response body above ~4.5 MB, so streaming a large lecture PDF from here
+ * would break the download. A redirect lets the CDN deliver the file
+ * directly, which is faster and has no size ceiling.
+ *
+ * Only published notes are served. The route still checks the database
+ * rather than redirecting blindly, so a draft note's URL cannot be used to
+ * discover its storage path.
  */
 export async function GET(
   _request: Request,
@@ -27,26 +34,11 @@ export async function GET(
     return NextResponse.json({ error: "Note not found." }, { status: 404 });
   }
 
-  const { data: file, error: fileError } = await supabase.storage
-    .from("notes")
-    .download(note.file_path);
-
-  if (fileError || !file) {
-    return NextResponse.json(
-      { error: "The file is temporarily unavailable." },
-      { status: 404 },
-    );
-  }
-
-  const buffer = await file.arrayBuffer();
-
-  return new NextResponse(buffer, {
+  return NextResponse.redirect(inlineFileUrl(note.file_path), {
+    status: 302,
     headers: {
-      "Content-Type": note.mime_type ?? "application/octet-stream",
-      "Content-Length": String(buffer.byteLength),
-      "Content-Disposition": `inline; filename="${encodeURIComponent(
-        note.file_name,
-      )}"`,
+      // The redirect target changes only when the file is replaced, so it can
+      // be cached for a short while.
       "Cache-Control": "private, max-age=300",
     },
   });

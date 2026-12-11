@@ -6,8 +6,10 @@ import { Download, Eye, Calendar, FileText, Tag } from "lucide-react";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { PdfViewer } from "@/components/pdf-viewer";
 import { ViewCounter } from "@/components/view-counter";
+import { DownloadCounter } from "@/components/download-counter";
 import { Badge } from "@/components/ui";
 import { getNoteById } from "@/lib/data";
+import { downloadUrl, inlineFileUrl } from "@/lib/storage-url";
 import {
   FILE_TYPE_LABEL,
   fileExtension,
@@ -49,7 +51,11 @@ export default async function NotePage({ params }: PageProps) {
   const extension = fileExtension(note.file_name);
   const isPdf = extension === "pdf";
   const typeLabel = FILE_TYPE_LABEL[extension] ?? "FILE";
-  const fileUrl = `/api/notes/${note.id}/file`;
+  // The file is served straight from the Supabase Storage CDN rather than
+  // through this app. Proxied through a Vercel function the bytes would be
+  // capped at ~4.5 MB and the download would fail for a large lecture PDF.
+  const fileUrl = inlineFileUrl(note.file_path);
+  const fileDownloadUrl = downloadUrl(note.file_path, note.file_name);
 
   const department = note.department;
   const subject = note.subject;
@@ -133,7 +139,7 @@ export default async function NotePage({ params }: PageProps) {
 
       {/* Viewer / download panel */}
       {isPdf ? (
-        <PdfViewer url={fileUrl} fileName={note.file_name} />
+        <PdfViewer url={fileUrl} downloadHref={fileDownloadUrl} fileName={note.file_name} />
       ) : (
         <div className="flex flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed border-border-soft bg-surface/60 px-6 py-16 text-center">
           <span aria-hidden="true" className="text-5xl">
@@ -162,13 +168,15 @@ export default async function NotePage({ params }: PageProps) {
                 Open image
               </a>
             ) : null}
-            <a
-              href={`/api/notes/${note.id}/download`}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
-            >
-              <Download aria-hidden="true" className="h-4 w-4" />
-              Download file
-            </a>
+            <DownloadCounter noteId={note.id}>
+              <a
+                href={fileDownloadUrl}
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+              >
+                <Download aria-hidden="true" className="h-4 w-4" />
+                Download file
+              </a>
+            </DownloadCounter>
           </div>
         </div>
       )}
@@ -181,23 +189,27 @@ export default async function NotePage({ params }: PageProps) {
           </p>
           <p className="text-xs text-muted">{formatBytes(note.file_size)}</p>
         </div>
-        <a
-          href={`/api/notes/${note.id}/download`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
-        >
-          <Download aria-hidden="true" className="h-4 w-4" />
-          Download
-        </a>
+        <DownloadCounter noteId={note.id}>
+          <a
+            href={fileDownloadUrl}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+          >
+            <Download aria-hidden="true" className="h-4 w-4" />
+            Download
+          </a>
+        </DownloadCounter>
       </div>
 
       <div className="mt-8 hidden justify-end sm:flex">
-        <a
-          href={`/api/notes/${note.id}/download`}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
-        >
-          <Download aria-hidden="true" className="h-4 w-4" />
-          Download {typeLabel}
-        </a>
+        <DownloadCounter noteId={note.id}>
+          <a
+            href={fileDownloadUrl}
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+          >
+            <Download aria-hidden="true" className="h-4 w-4" />
+            Download {typeLabel}
+          </a>
+        </DownloadCounter>
       </div>
 
       {subject && department ? (

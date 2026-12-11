@@ -42,15 +42,15 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Refresh the session cookie if it is close to expiry.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   const { pathname } = request.nextUrl;
 
-  // Published-note existence check. Runs before rendering so a missing or
-  // unpublished note produces a real 404 status.
+  // -------------------------------------------------------------------
+  // Public note pages.
+  //
+  // Only the note's existence is checked here, and only the id column is
+  // read. The note page itself loads the same row with its relations, so
+  // this is the one extra round trip the request-time 404 costs.
+  // -------------------------------------------------------------------
   const noteId = extractNoteId(pathname);
   if (noteId) {
     const { data: note } = await supabase
@@ -99,6 +99,14 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  // -------------------------------------------------------------------
+  // Admin pages.
+  //
+  // From here on the session has to be resolved, because the admin gate
+  // depends on it. `auth.getUser()` reaches the Supabase Auth server, so it
+  // is only called on `/admin` routes — a public page never pays for it.
+  // -------------------------------------------------------------------
+
   // The login and forbidden screens must stay reachable for signed-out
   // visitors, otherwise redirecting to them would loop forever.
   const isAuthPage =
@@ -106,6 +114,11 @@ export async function proxy(request: NextRequest) {
   if (isAuthPage) {
     return response;
   }
+
+  // Refresh the session cookie if it is close to expiry.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   // Not signed in -> send to the admin login page.
   if (!user) {
@@ -118,6 +131,11 @@ export async function proxy(request: NextRequest) {
   }
 
   // Signed in but not an admin -> forbid.
+  //
+  // The `profiles` lookup is the one extra round trip this guard costs on
+  // every admin request. It is kept because `profiles.is_admin` is the
+  // single source of truth for admin access — the alternative of trusting a
+  // claim in the JWT would let a stale claim grant admin rights.
   const { data: profile } = await supabase
     .from("profiles")
     .select("is_admin")

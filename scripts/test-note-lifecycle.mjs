@@ -198,19 +198,29 @@ check(
 /* ------------------------------------------------------------------ */
 console.log("\n3. Read online and the counters");
 
-const fileResponse = await fetch(`${BASE}/api/notes/${noteId}/file`);
-check("inline file endpoint returns 200", fileResponse.status === 200);
+// The app does not proxy the bytes any more. It redirects to the Supabase
+// Storage CDN, because a Vercel function cannot carry a response body above
+// ~4.5 MB and a large lecture PDF would fail to download.
+const fileResponse = await fetch(`${BASE}/api/notes/${noteId}/file`, {
+  redirect: "manual",
+});
+check("inline file endpoint returns a redirect", fileResponse.status === 302, `status ${fileResponse.status}`);
+
+const storageLocation = fileResponse.headers.get("location") ?? "";
+check(
+  "inline file redirects to the storage CDN",
+  storageLocation.includes("/storage/v1/object/public/notes/"),
+  storageLocation,
+);
+
+const storageResponse = await fetch(storageLocation);
+check("storage serves the file", storageResponse.status === 200, `status ${storageResponse.status}`);
 check(
   "inline file is served as application/pdf",
-  (fileResponse.headers.get("content-type") ?? "").includes("application/pdf"),
-  fileResponse.headers.get("content-type") ?? "",
+  (storageResponse.headers.get("content-type") ?? "").includes("application/pdf"),
+  storageResponse.headers.get("content-type") ?? "",
 );
-check(
-  "inline file uses Content-Disposition: inline",
-  (fileResponse.headers.get("content-disposition") ?? "").startsWith("inline"),
-  fileResponse.headers.get("content-disposition") ?? "",
-);
-const inlineBytes = (await fileResponse.arrayBuffer()).byteLength;
+const inlineBytes = (await storageResponse.arrayBuffer()).byteLength;
 check("inline file returns the PDF bytes", inlineBytes > 0, `${inlineBytes} bytes`);
 
 const notePage = await fetch(`${BASE}/notes/${noteId}`);
@@ -236,14 +246,31 @@ check(
   `count=${beforeDownload.body?.[0]?.download_count}`,
 );
 
+// The download endpoint now only counts. The bytes are served by the storage
+// CDN, which forces the attachment and keeps the original file name.
 const downloadResponse = await fetch(`${BASE}/api/notes/${noteId}/download`);
 check("download endpoint returns 200", downloadResponse.status === 200);
+
+// The storage CDN serves the object as an attachment when the `download`
+// query parameter carries the original file name.
+const attachmentResponse = await fetch(
+  `${storageLocation}?download=${encodeURIComponent("lifecycle-test.pdf")}`,
+);
 check(
   "download is served as an attachment",
-  (downloadResponse.headers.get("content-disposition") ?? "").startsWith("attachment"),
-  downloadResponse.headers.get("content-disposition") ?? "",
+  (attachmentResponse.headers.get("content-disposition") ?? "").startsWith(
+    "attachment",
+  ),
+  attachmentResponse.headers.get("content-disposition") ?? "",
 );
-const downloadBytes = (await downloadResponse.arrayBuffer()).byteLength;
+check(
+  "the attachment keeps the original file name",
+  (attachmentResponse.headers.get("content-disposition") ?? "").includes(
+    encodeURIComponent("lifecycle-test.pdf"),
+  ),
+  attachmentResponse.headers.get("content-disposition") ?? "",
+);
+const downloadBytes = (await attachmentResponse.arrayBuffer()).byteLength;
 check("download returns the PDF bytes", downloadBytes > 0, `${downloadBytes} bytes`);
 
 const afterDownload = await rest(`notes?id=eq.${noteId}&select=download_count`, {

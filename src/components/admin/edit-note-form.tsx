@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -8,6 +8,7 @@ import {
   CloudUpload,
   FileText,
   Loader2,
+  RefreshCw,
   Save,
   X,
 } from "lucide-react";
@@ -23,7 +24,22 @@ import {
   SEMESTERS,
   formatBytes,
 } from "@/lib/constants";
-import type { Department, NoteWithRelations, Subject } from "@/lib/types";
+import {
+  UploadError,
+  buildStoragePath,
+  removeUploadedFile,
+  uploadNoteFile,
+  validateFile,
+  type UploadProgress,
+} from "@/lib/upload";
+import type { DepartmentOption, NoteWithRelations } from "@/lib/types";
+
+/** The shape of a subject suggestion returned by the suggestions endpoint. */
+type SubjectSuggestion = {
+  id: string;
+  name: string;
+  code: string | null;
+};
 
 /**
  * Edit an existing note: metadata, publishing state and file replacement.
@@ -31,11 +47,9 @@ import type { Department, NoteWithRelations, Subject } from "@/lib/types";
 export function EditNoteForm({
   note,
   departments,
-  subjects,
 }: {
   note: NoteWithRelations;
-  departments: Department[];
-  subjects: Subject[];
+  departments: DepartmentOption[];
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(note.title);
@@ -52,26 +66,73 @@ export function EditNoteForm({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [pending, startTransition] = useTransition();
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<UploadProgress | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
+  const [suggestionCache, setSuggestionCache] = useState<
+    Record<string, SubjectSuggestion[]>
+  >({});
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const filteredSubjects = useMemo(
+  /**
+   * Loads the subjects that already exist for the chosen department and
+   * semester.
+   *
+   * They are fetched on demand rather than shipped with the page, so opening
+   * the edit form does not download the whole `subjects` table.
+   *
+   * The result is stored under the department + semester it belongs to, so
+   * the suggestions are derived rather than reset — the effect never has to
+   * clear state synchronously.
+   */
+  useEffect(() => {
+    if (!departmentId || !semester) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          department_id: departmentId,
+          semester,
+        });
+        const response = await fetch(`/api/subjects/suggestions?${params}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const body = (await response.json()) as { subjects: SubjectSuggestion[] };
+        setSuggestionCache((current) => ({
+          ...current,
+          [`${departmentId}:${semester}`]: body.subjects ?? [],
+        }));
+      } catch {
+        // A failed suggestion lookup must not block the form.
+      }
+    }, 200);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [departmentId, semester]);
+
+  // The suggestions for the department + semester that are currently chosen.
+  const suggestions = useMemo(
     () =>
-      subjects.filter(
-        (subject) =>
-          subject.department_id === departmentId &&
-          (semester === "" || subject.semester === Number(semester)),
-      ),
-    [subjects, departmentId, semester],
+      departmentId && semester
+        ? (suggestionCache[`${departmentId}:${semester}`] ?? [])
+        : [],
+    [suggestionCache, departmentId, semester],
   );
 
-  // Suggestions are filtered by what has been typed so far, case-insensitively.
-  const suggestions = useMemo(() => {
+  // Only the suggestions that match what has been typed so far are offered.
+  const matchingSuggestions = useMemo(() => {
     const typed = subjectName.trim().toLowerCase();
-    if (!typed) return filteredSubjects.slice(0, 6);
-    return filteredSubjects
+    if (!typed) return suggestions.slice(0, 6);
+    return suggestions
       .filter((subject) => subject.name.toLowerCase().includes(typed))
       .slice(0, 6);
-  }, [filteredSubjects, subjectName]);
+  }, [suggestions, subjectName]);
 
   function saveMetadata(event: React.FormEvent) {
     event.preventDefault();
@@ -104,22 +165,82 @@ export function EditNoteForm({
     });
   }
 
-  function uploadReplacement() {
+  /**
+   * Uploads the replacement file and points the note at it.
+   *
+   * The bytes go straight from the browser to Supabase Storage; only the
+   * resulting path travels through the server action. The previous file is
+   * removed by the server once the new path is recorded.
+   */
+  async function uploadReplacement() {
     if (!file) return;
     setError("");
     setSuccess("");
+    setCanRetry(false);
+    setUploading(true);
+    setProgress({ loaded: 0, total: file.size, percent: 0 });
 
-    startTransition(async () => {
-      const result = await replaceNoteFile(note.id, file);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const path = buildStoragePath(file.name);
+    let uploaded = false;
+
+    try {
+      await uploadNoteFile(
+        file,
+        path,
+        (next) => setProgress(next),
+        controller.signal,
+      );
+      uploaded = true;
+
+      const result = await replaceNoteFile(note.id, {
+        path,
+        name: file.name,
+        size: file.size,
+        mime_type: file.type || null,
+      });
+
       if (!result.ok) {
+        await removeUploadedFile(path);
+        uploaded = false;
         setError(result.error);
+        setCanRetry(true);
+        setProgress(null);
         return;
       }
+
       setSuccess("File replaced.");
+      setProgress(null);
       setFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       router.refresh();
-    });
+    } catch (caught) {
+      if (uploaded) {
+        await removeUploadedFile(path);
+      }
+      setError(
+        caught instanceof UploadError
+          ? caught.message
+          : "The upload failed. Please try again.",
+      );
+      setCanRetry(true);
+      setProgress(null);
+    } finally {
+      abortRef.current = null;
+      setUploading(false);
+    }
+  }
+
+  /** Cancels an upload that is currently running. */
+  function cancelUpload() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setUploading(false);
+    setProgress(null);
+    setError("Upload cancelled. You can start it again.");
+    setCanRetry(true);
   }
 
   function togglePublish() {
@@ -146,7 +267,17 @@ export function EditNoteForm({
           className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
         >
           <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+          <span className="flex-1">{error}</span>
+          {canRetry && file ? (
+            <button
+              type="button"
+              onClick={() => void uploadReplacement()}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-red-700"
+            >
+              <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
+              Retry
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -267,9 +398,9 @@ export function EditNoteForm({
                 name creates the subject.
               </p>
 
-              {suggestions.length > 0 ? (
+              {matchingSuggestions.length > 0 ? (
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {suggestions.map((subject) => (
+                  {matchingSuggestions.map((subject) => (
                     <button
                       key={subject.id}
                       type="button"
@@ -367,11 +498,16 @@ export function EditNoteForm({
           onChange={(event) => {
             const candidate = event.target.files?.[0];
             if (!candidate) return;
-            if (candidate.size > MAX_FILE_SIZE_BYTES) {
-              setError("File is larger than the 50 MB limit.");
+            const invalid = validateFile(candidate);
+            if (invalid) {
+              setError(invalid.message);
+              setCanRetry(false);
+              setProgress(null);
               return;
             }
             setError("");
+            setCanRetry(false);
+            setProgress(null);
             setFile(candidate);
           }}
           className="mt-4 block w-full text-sm text-muted file:mr-3 file:rounded-xl file:border-0 file:bg-brand-blue-soft file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue/15"
@@ -385,11 +521,11 @@ export function EditNoteForm({
             </span>
             <button
               type="button"
-              onClick={uploadReplacement}
-              disabled={pending}
+              onClick={() => void uploadReplacement()}
+              disabled={uploading}
               className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark disabled:opacity-60"
             >
-              {pending ? (
+              {uploading ? (
                 <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
               ) : (
                 <CloudUpload aria-hidden="true" className="h-4 w-4" />
@@ -399,13 +535,50 @@ export function EditNoteForm({
             <button
               type="button"
               onClick={() => {
+                cancelUpload();
                 setFile(null);
+                setProgress(null);
+                setCanRetry(false);
                 if (fileInputRef.current) fileInputRef.current.value = "";
               }}
               className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-red-600"
             >
               <X aria-hidden="true" className="h-3.5 w-3.5" />
               Cancel
+            </button>
+          </div>
+        ) : null}
+
+        {/* Upload progress */}
+        {uploading && progress ? (
+          <div className="mt-3 rounded-xl border border-border-soft bg-surface/60 p-3">
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="font-medium text-brand-black">
+                Uploading… {progress.percent}%
+              </span>
+              <span className="text-muted">
+                {formatBytes(progress.loaded)} / {formatBytes(progress.total)}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={progress.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="mt-2 h-2 overflow-hidden rounded-full bg-border-soft"
+            >
+              <div
+                className="h-full rounded-full bg-brand-blue transition-[width] duration-200"
+                style={{ width: `${Math.max(2, progress.percent)}%` }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={cancelUpload}
+              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-red-600"
+            >
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
+              Cancel upload
             </button>
           </div>
         ) : null}

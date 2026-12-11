@@ -37,13 +37,10 @@ export function GlobalSearch({
   // Debounce: wait 300ms after the last keystroke before querying.
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setResults([]);
-      setLoading(false);
-      return;
-    }
+    // A query that is too short has no results. The list is cleared in the
+    // input handler rather than here, so the effect only ever fetches.
+    if (trimmed.length < 2) return;
 
-    setLoading(true);
     const timer = setTimeout(async () => {
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -115,8 +112,17 @@ export function GlobalSearch({
           value={query}
           autoFocus={autoFocus}
           onChange={(event) => {
-            setQuery(event.target.value);
+            const next = event.target.value;
+            setQuery(next);
             setOpen(true);
+            // A query shorter than two characters has no results, so the
+            // previous list is cleared straight away.
+            if (next.trim().length < 2) {
+              setResults([]);
+              setLoading(false);
+            } else {
+              setLoading(true);
+            }
           }}
           onFocus={() => setOpen(true)}
           placeholder="Search notes, subjects, departments…"

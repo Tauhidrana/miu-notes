@@ -6,6 +6,7 @@
  * that the protected pages are blocked without a session.
  */
 import { readFileSync } from "node:fs";
+import { createTestSession } from "./lib/test-session.mjs";
 
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
@@ -54,38 +55,19 @@ for (const path of ["/admin", "/admin/notes", "/admin/subjects", "/admin/departm
 /* ------------------------------------------------------------------ */
 console.log("\n2. Sign in");
 
-const signIn = await fetch(
-  `${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`,
-  {
-    method: "POST",
-    headers: {
-      apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-  },
-);
-
-if (!signIn.ok) {
-  console.error("Sign-in failed:", await signIn.text());
-  process.exit(1);
-}
-
-const session = await signIn.json();
-check("credentials accepted", Boolean(session.access_token));
-
-// Build the cookie header the way @supabase/ssr stores the session.
-const projectRef = env.NEXT_PUBLIC_SUPABASE_URL.split("//")[1].split(".")[0];
-const cookieName = `sb-${projectRef}-auth-token`;
-const sessionValue = JSON.stringify({
-  access_token: session.access_token,
-  refresh_token: session.refresh_token,
-  expires_in: session.expires_in,
-  expires_at: session.expires_at,
-  token_type: "bearer",
-  user: session.user,
+// Sign in and build the session cookie the way @supabase/ssr stores it.
+//
+// A password grant is used when one is supplied. Otherwise the session is
+// minted through the Supabase admin API, so no credential has to be stored
+// in the repository.
+const session = await createTestSession({
+  email: EMAIL,
+  password: process.env.ADMIN_PASSWORD,
 });
-const cookieHeader = `${cookieName}=${encodeURIComponent(sessionValue)}`;
+
+check("credentials accepted", Boolean(session.accessToken));
+
+const cookieHeader = session.cookie;
 
 console.log(`\n3. Admin pages with a valid admin session`);
 
@@ -214,28 +196,13 @@ if (!createStudent.ok) {
 } else {
   check("probe student created", true);
 
-  const studentSignIn = await fetch(
-    `${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`,
-    {
-      method: "POST",
-      headers: {
-        apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email: studentEmail, password: studentPassword }),
-    },
-  );
-  const studentSession = await studentSignIn.json();
-  const studentCookie = `${cookieName}=${encodeURIComponent(
-    JSON.stringify({
-      access_token: studentSession.access_token,
-      refresh_token: studentSession.refresh_token,
-      expires_in: studentSession.expires_in,
-      expires_at: studentSession.expires_at,
-      token_type: "bearer",
-      user: studentSession.user,
-    }),
-  )}`;
+  // The student session is built with the same helper, so the cookie has the
+  // encoding @supabase/ssr expects.
+  const studentSession = await createTestSession({
+    email: studentEmail,
+    password: studentPassword,
+  });
+  const studentCookie = studentSession.cookie;
 
   for (const path of ["/admin", "/admin/notes", "/admin/subjects"]) {
     const response = await fetch(`${BASE}${path}`, {

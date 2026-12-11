@@ -3,7 +3,7 @@ import { createClientServer } from "@/lib/supabase/server";
 import { NotesTable } from "@/components/admin/notes-table";
 import { NOTE_SELECT_INNER } from "@/lib/data";
 import { normalizeNotes } from "@/lib/types";
-import type { Department, Subject } from "@/lib/types";
+import type { Department } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Manage Notes",
@@ -38,15 +38,18 @@ export default async function AdminNotesPage({ searchParams }: PageProps) {
   const statusFilter = params.status ?? "";
   const page = Math.max(1, Number(params.page ?? "1") || 1);
 
-  // Fetch departments and subjects for the filter dropdowns.
-  const [{ data: departments }, { data: subjects }] = await Promise.all([
-    supabase
-      .from("departments")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true }),
-    supabase.from("subjects").select("*"),
-  ]);
+  // Fetch the departments for the filter dropdown. Only the columns the
+  // dropdown needs are selected — the whole row is never used.
+  //
+  // Subjects are deliberately NOT loaded here. The listing table does not
+  // render a subject filter (it filters by department, semester and status),
+  // so loading every subject on every page load was pure overhead that grew
+  // with the size of the catalogue.
+  const { data: departments } = await supabase
+    .from("departments")
+    .select("id, name, icon")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
 
   // Build the filter query server-side so pagination stays correct.
   //
@@ -87,7 +90,6 @@ export default async function AdminNotesPage({ searchParams }: PageProps) {
     <NotesTable
       notes={normalizeNotes((notes ?? []) as never[])}
       departments={(departments ?? []) as Department[]}
-      subjects={(subjects ?? []) as Subject[]}
       total={total}
       page={page}
       totalPages={totalPages}

@@ -7,6 +7,7 @@
  * returned access token.
  */
 import { readFileSync } from "node:fs";
+import { createTestSession } from "./lib/test-session.mjs";
 
 const env = Object.fromEntries(
   readFileSync(".env.local", "utf8")
@@ -36,23 +37,20 @@ async function rest(path, options = {}) {
 }
 
 // Sign in as the admin to get a genuine authenticated JWT.
-const signIn = await fetch(`${url}/auth/v1/token?grant_type=password`, {
-  method: "POST",
-  headers: { apikey: anonKey, "Content-Type": "application/json" },
-  body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
+//
+// The password is only used when one is supplied. Otherwise the session is
+// minted through the Supabase admin API, so no credential has to be stored
+// in the repository.
+const session = await createTestSession({
+  email: ADMIN_EMAIL,
+  password: process.env.ADMIN_PASSWORD,
 });
 
-if (!signIn.ok) {
-  console.error("Sign-in failed:", await signIn.text());
-  process.exit(1);
-}
-
-const session = await signIn.json();
 console.log("signed in as:", session.user?.email);
 
 const adminJwtHeaders = {
   apikey: anonKey,
-  Authorization: `Bearer ${session.access_token}`,
+  Authorization: `Bearer ${session.accessToken}`,
   "Content-Type": "application/json",
 };
 const serviceHeaders = {

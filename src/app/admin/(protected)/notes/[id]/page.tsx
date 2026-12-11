@@ -6,7 +6,7 @@ import { EditNoteForm } from "@/components/admin/edit-note-form";
 import { Badge } from "@/components/ui";
 import { normalizeNote } from "@/lib/types";
 import { formatBytes, formatCount, formatDate } from "@/lib/constants";
-import type { Department, Subject } from "@/lib/types";
+import type { DepartmentOption } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Edit Note",
@@ -38,14 +38,14 @@ export default async function EditNotePage({ params }: PageProps) {
   if (!raw) notFound();
   const note = normalizeNote(raw as never);
 
-  const [{ data: departments }, { data: subjects }] = await Promise.all([
-    supabase
-      .from("departments")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true }),
-    supabase.from("subjects").select("*").order("name", { ascending: true }),
-  ]);
+  // Only the departments are needed. The subject suggestions in the form are
+  // fetched on demand once a department and semester are chosen, so the
+  // whole `subjects` table is never downloaded to open this page.
+  const { data: departments } = await supabase
+    .from("departments")
+    .select("id, name, icon, sort_order")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
 
   return (
     <div className="space-y-6">
@@ -79,8 +79,7 @@ export default async function EditNotePage({ params }: PageProps) {
 
       <EditNoteForm
         note={note}
-        departments={(departments ?? []) as Department[]}
-        subjects={(subjects ?? []) as Subject[]}
+        departments={(departments ?? []) as DepartmentOption[]}
       />
 
       <div className="flex gap-2">

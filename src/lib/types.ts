@@ -24,6 +24,19 @@ export type Subject = {
   created_at: string;
 };
 
+/**
+ * The subset of a department the admin forms need.
+ *
+ * The forms only render a picker, so only the id, name and icon are read
+ * from the database. Selecting fewer columns keeps the response small and
+ * avoids shipping columns nobody displays.
+ */
+export type DepartmentOption = {
+  id: string;
+  name: string;
+  icon: string | null;
+};
+
 export type Note = {
   id: string;
   title: string;

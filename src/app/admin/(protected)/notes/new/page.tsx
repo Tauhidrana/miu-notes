@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClientServer } from "@/lib/supabase/server";
 import { AddNoteForm } from "@/components/admin/add-note-form";
 import { Card } from "@/components/ui";
-import type { Department, Subject } from "@/lib/types";
+import type { DepartmentOption } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Add Note",
@@ -22,18 +22,25 @@ export const instant = false;
 export default async function AdminNewNotePage() {
   const supabase = await createClientServer();
 
-  const [{ data: departments }, { data: subjects }] = await Promise.all([
-    supabase
-      .from("departments")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true }),
-    supabase
-      .from("subjects")
-      .select("*")
-      .order("semester", { ascending: true })
-      .order("name", { ascending: true }),
-  ]);
+  // Only the departments are needed to render the page. The subject
+  // suggestions in the form are fetched on demand once the admin picks a
+  // department and a semester, so the whole `subjects` table is never
+  // downloaded just to open this page.
+  const { data: departments } = await supabase
+    .from("departments")
+    .select("id, name, icon, sort_order")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  // Subject counts per department, grouped in the database.
+  const { data: counts } = await supabase.rpc("subject_counts_by_department");
+
+  const subjectCounts = Object.fromEntries(
+    (counts ?? []).map((row: { department_id: string; subject_count: number }) => [
+      row.department_id,
+      Number(row.subject_count ?? 0),
+    ]),
+  );
 
   return (
     <div className="space-y-6">
@@ -53,21 +60,18 @@ export default async function AdminNewNotePage() {
       </div>
 
       <AddNoteForm
-        departments={(departments ?? []) as Department[]}
-        subjects={(subjects ?? []) as Subject[]}
+        departments={(departments ?? []) as DepartmentOption[]}
       />
 
       {/* Reference: how many subjects exist per department.
           Subjects are created by the admin, so this starts at zero and grows
-          as real subjects are added. */}
+          as real subjects are added. The counts come from a single grouped
+          query rather than loading every subject row into memory. */}
       <Card className="p-5">
         <h2 className="mb-3 font-semibold text-brand-black">Reference</h2>
         <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {departments?.map((department) => {
-            const count =
-              subjects?.filter(
-                (subject) => subject.department_id === department.id,
-              ).length ?? 0;
+            const count = subjectCounts[department.id] ?? 0;
             return (
               <li key={department.id} className="flex items-center justify-between gap-3">
                 <span className="truncate text-brand-black/80">

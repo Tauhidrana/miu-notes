@@ -9,6 +9,8 @@ import {
   formatDate,
 } from "@/lib/constants";
 import { Badge } from "@/components/ui";
+import { DownloadCounter } from "@/components/download-counter";
+import { downloadUrl } from "@/lib/storage-url";
 
 /**
  * A single note row on the subject page, with Read and Download actions.
@@ -88,12 +90,14 @@ export function NoteCard({
           >
             {isPdf ? "Read" : "Preview"}
           </Link>
-          <a
-            href={`/api/notes/${note.id}/download`}
-            className="flex-1 rounded-xl border border-border-soft bg-white px-4 py-2.5 text-center text-sm font-semibold text-brand-black transition-colors hover:border-brand-blue/40 hover:text-brand-blue sm:flex-none"
-          >
-            Download
-          </a>
+          <DownloadCounter noteId={note.id}>
+            <a
+              href={downloadUrl(note.file_path, note.file_name)}
+              className="flex-1 rounded-xl border border-border-soft bg-white px-4 py-2.5 text-center text-sm font-semibold text-brand-black transition-colors hover:border-brand-blue/40 hover:text-brand-blue sm:flex-none"
+            >
+              Download
+            </a>
+          </DownloadCounter>
         </div>
       </div>
     </article>
