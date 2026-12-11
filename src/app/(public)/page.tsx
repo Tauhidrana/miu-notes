@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight, BookOpen, Download, Users } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
 import { DepartmentCard } from "@/components/department-card";
@@ -26,6 +27,8 @@ export const instant = false;
  * (12 seeded departments plus the Non-Departmental category).
  */
 export default async function HomePage() {
+  await connection();
+
   const [departments, counts, recentNotes] = await Promise.all([
     getDepartments(),
     getNoteCountsByDepartment(),

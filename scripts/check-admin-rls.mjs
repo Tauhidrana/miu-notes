@@ -22,8 +22,8 @@ const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
 
-const ADMIN_EMAIL = "setup-test@miu.local";
-const ADMIN_PASSWORD = "TempTest!2026#Secure";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "tauhidrana00@gmail.com";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 async function rest(path, options = {}) {
   const { prefer, headers, ...restOptions } = options;

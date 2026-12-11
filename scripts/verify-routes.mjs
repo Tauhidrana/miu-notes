@@ -22,17 +22,71 @@ const serviceHeaders = {
   Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
 };
 
-async function rest(path) {
-  const response = await fetch(
-    `${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${path}`,
-    { headers: serviceHeaders },
-  );
+async function rest(path, options = {}) {
+  const response = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${path}`, {
+    headers: serviceHeaders,
+    ...options,
+  });
   return response.json();
 }
 
-const [bangla] = await rest("subjects?select=id,name&name=eq.Bangla");
-const [note] = await rest("notes?select=id,title&limit=1");
 const departments = await rest("departments?select=slug,name&order=sort_order");
+
+// Subjects and notes are created by admins, so a fresh database has none.
+// Create one here so the subject / note pages have something to show, and
+// remove both again when the run finishes.
+const PROBE_SUBJECT = "Route Probe Subject";
+const PROBE_NOTE = "Route Probe Note";
+
+const [nonDepartmental] = await rest(
+  "departments?select=id,slug,name&slug=eq.non-departmental",
+);
+
+const createdSubject = await rest("subjects", {
+  method: "POST",
+  headers: {
+    ...serviceHeaders,
+    Prefer: "return=representation",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    department_id: nonDepartmental.id,
+    name: PROBE_SUBJECT,
+    semester: 1,
+  }),
+});
+
+const bangla = (Array.isArray(createdSubject)
+  ? createdSubject[0]
+  : createdSubject) ?? null;
+
+if (!bangla?.id) {
+  console.error(
+    "Could not create the probe subject:",
+    JSON.stringify(createdSubject),
+  );
+  process.exit(1);
+}
+
+const createdNote = await rest("notes", {
+  method: "POST",
+  headers: {
+    ...serviceHeaders,
+    Prefer: "return=representation",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    title: PROBE_NOTE,
+    subject_id: bangla.id,
+    file_path: "route-probe/probe.pdf",
+    file_name: "probe.pdf",
+    file_size: 10,
+    mime_type: "application/pdf",
+    is_published: true,
+  }),
+});
+
+const note = (Array.isArray(createdNote) ? createdNote[0] : createdNote) ?? null;
 
 let failures = 0;
 
@@ -56,7 +110,7 @@ console.log("Public pages");
 await check("Home", "/");
 await check("Departments directory", "/departments");
 await check("Non-departmental redirect", "/non-departmental", 307);
-await check("Search", "/search?q=Bangla");
+await check("Search", `/search?q=${encodeURIComponent(PROBE_NOTE)}`);
 await check("Admin login", "/admin/login");
 
 console.log("\nDepartment pages");
@@ -66,10 +120,10 @@ for (const department of departments) {
 
 console.log("\nSubject + note pages");
 const subjectBody = await check(
-  "Subject page (Bangla)",
+  "Subject page",
   `/departments/non-departmental/subjects/${bangla.id}`,
 );
-if (!subjectBody.includes("Bangla Notes")) {
+if (!subjectBody.includes(PROBE_NOTE)) {
   console.log("  FAIL  subject page does not list the note title");
   failures += 1;
 } else {
@@ -80,7 +134,7 @@ const deptBody = await check(
   "Department page (non-departmental)",
   "/departments/non-departmental",
 );
-if (!deptBody.includes("Bangla Notes")) {
+if (!deptBody.includes(PROBE_NOTE)) {
   console.log("  FAIL  department page does not list the note title");
   failures += 1;
 } else {
@@ -91,7 +145,7 @@ const semesterBody = await check(
   "Department page filtered to semester 1",
   "/departments/non-departmental?semester=1",
 );
-if (!semesterBody.includes("Bangla Notes")) {
+if (!semesterBody.includes(PROBE_NOTE)) {
   console.log("  FAIL  semester-filtered page does not list the note title");
   failures += 1;
 } else {
@@ -104,6 +158,17 @@ console.log("\n404 handling");
 await check("Missing note (uuid)", "/notes/00000000-0000-0000-0000-000000000000", 404);
 await check("Missing note (slug)", "/notes/not-a-real-note", 404);
 await check("Unknown route", "/this-route-does-not-exist", 404);
+
+console.log("\nCleanup");
+await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/notes?id=eq.${note.id}`, {
+  method: "DELETE",
+  headers: serviceHeaders,
+});
+await fetch(
+  `${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/subjects?id=eq.${bangla.id}`,
+  { method: "DELETE", headers: serviceHeaders },
+);
+console.log("  probe note and subject removed");
 
 console.log(
   `\n${failures === 0 ? "All route checks passed." : `${failures} route check(s) failed.`}`,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { DepartmentCard } from "@/components/department-card";
 import { SectionTitle } from "@/components/ui";
 import { getDepartments, getNoteCountsByDepartment } from "@/lib/data";
@@ -18,6 +19,8 @@ export const instant = false;
 
 /** Full directory of all departments with their published note counts. */
 export default async function DepartmentsPage() {
+  await connection();
+
   const [departments, counts] = await Promise.all([
     getDepartments(),
     getNoteCountsByDepartment(),

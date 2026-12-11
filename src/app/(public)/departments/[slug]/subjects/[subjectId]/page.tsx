@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { NoteCard } from "@/components/note-card";
 import { EmptyState } from "@/components/ui";
@@ -33,6 +34,8 @@ export async function generateMetadata({
 }
 
 export default async function SubjectPage({ params }: PageProps) {
+  await connection();
+
   const { slug, subjectId } = await params;
 
   const subject = await getSubjectById(subjectId);

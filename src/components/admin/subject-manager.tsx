@@ -23,9 +23,12 @@ import type { Department, Subject } from "@/lib/types";
 export function SubjectManager({
   departments,
   subjects,
+  noteCounts = {},
 }: {
   departments: Department[];
   subjects: Subject[];
+  /** Published + draft note count per subject id. */
+  noteCounts?: Record<string, number>;
 }) {
   const router = useRouter();
   const [filterDepartment, setFilterDepartment] = useState("all");
@@ -186,7 +189,7 @@ export function SubjectManager({
                   htmlFor="subject-name"
                   className="mb-1.5 block text-sm font-medium text-brand-black"
                 >
-                  Name
+                  Subject name
                 </label>
                 <input
                   id="subject-name"
@@ -457,19 +460,34 @@ export function SubjectManager({
 
                 {confirmDelete?.id === subject.id ? (
                   <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4">
+                    {(() => {
+                      const noteCount = noteCounts[subject.id] ?? 0;
+                      return (
+                        <>
                     <p className="text-sm font-medium text-red-800">
                       Delete “{subject.name}”?
                     </p>
                     <p className="mt-1 text-xs text-red-700">
-                      Notes attached to this subject will be removed too. This
-                      cannot be undone.
+                      {noteCount > 0 ? (
+                        <>
+                          This subject still has {noteCount} note
+                          {noteCount === 1 ? "" : "s"}. Move or delete{" "}
+                          {noteCount === 1 ? "it" : "them"} first — deleting the
+                          subject is blocked while notes are attached.
+                        </>
+                      ) : (
+                        <>
+                          This subject has no notes, so deleting it is safe.
+                          This cannot be undone.
+                        </>
+                      )}
                     </p>
                     <div className="mt-3 flex gap-2">
                       <button
                         type="button"
                         disabled={pending}
                         onClick={() => remove(subject)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {pending ? (
                           <Loader2
@@ -487,6 +505,9 @@ export function SubjectManager({
                         Cancel
                       </button>
                     </div>
+                        </>
+                      );
+                    })()}
                   </div>
                 ) : null}
               </li>

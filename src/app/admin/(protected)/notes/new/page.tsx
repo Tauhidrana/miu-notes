@@ -57,7 +57,9 @@ export default async function AdminNewNotePage() {
         subjects={(subjects ?? []) as Subject[]}
       />
 
-      {/* Reference: how many subjects exist per department */}
+      {/* Reference: how many subjects exist per department.
+          Subjects are created by the admin, so this starts at zero and grows
+          as real subjects are added. */}
       <Card className="p-5">
         <h2 className="mb-3 font-semibold text-brand-black">Reference</h2>
         <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">

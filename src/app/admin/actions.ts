@@ -171,6 +171,80 @@ export type SubjectInput = {
   semester: number;
 };
 
+/**
+ * Resolves a subject for a note.
+ *
+ * The admin types the subject name by hand, so the same subject can arrive
+ * with different casing or surrounding whitespace ("physics", " Physics ").
+ * The lookup therefore trims the input and compares case-insensitively
+ * within the same department + semester. When a match exists it is reused;
+ * otherwise the subject is created on the spot.
+ *
+ * @returns the subject id, or an error message when the input is unusable.
+ */
+async function resolveSubject(input: {
+  department_id: string;
+  name: string;
+  code?: string;
+  semester: number;
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const name = input.name.trim();
+  if (!name) return { ok: false, error: "Subject name is required." };
+  if (!input.department_id) {
+    return { ok: false, error: "Please choose a department." };
+  }
+  if (!SEMESTERS.includes(input.semester as never)) {
+    return { ok: false, error: "Semester must be between 1 and 8." };
+  }
+
+  const supabase = await createClientServer();
+
+  // 1. Look for an existing subject with the same name in the same place.
+  const { data: existing, error: lookupError } = await supabase
+    .from("subjects")
+    .select("id")
+    .eq("department_id", input.department_id)
+    .eq("semester", input.semester)
+    .ilike("name", name)
+    .limit(1);
+
+  if (lookupError) throw lookupError;
+
+  if (existing && existing.length > 0) {
+    return { ok: true, id: existing[0].id };
+  }
+
+  // 2. No match — create the subject.
+  const { data: created, error: insertError } = await supabase
+    .from("subjects")
+    .insert({
+      department_id: input.department_id,
+      name,
+      code: input.code?.trim() || null,
+      semester: input.semester,
+    })
+    .select("id")
+    .single();
+
+  if (insertError || !created) {
+    // A concurrent insert can win the race against the unique index.
+    // Re-run the lookup and reuse the row that was created in the meantime.
+    const { data: retry } = await supabase
+      .from("subjects")
+      .select("id")
+      .eq("department_id", input.department_id)
+      .eq("semester", input.semester)
+      .ilike("name", name)
+      .limit(1);
+
+    if (retry && retry.length > 0) return { ok: true, id: retry[0].id };
+
+    throw insertError ?? new Error("Could not create the subject.");
+  }
+
+  return { ok: true, id: created.id };
+}
+
 /** Creates a subject within a department and semester. */
 export async function createSubject(input: SubjectInput) {
   try {
@@ -181,6 +255,22 @@ export async function createSubject(input: SubjectInput) {
     if (!name) return { ok: false as const, error: "Name is required." };
     if (!SEMESTERS.includes(input.semester as never)) {
       return { ok: false as const, error: "Semester must be between 1 and 8." };
+    }
+
+    // Do not create a second subject with the same name in the same place.
+    const { data: duplicate } = await supabase
+      .from("subjects")
+      .select("id")
+      .eq("department_id", input.department_id)
+      .eq("semester", input.semester)
+      .ilike("name", name)
+      .limit(1);
+
+    if (duplicate && duplicate.length > 0) {
+      return {
+        ok: false as const,
+        error: "A subject with this name already exists in that department and semester.",
+      };
     }
 
     const { error } = await supabase.from("subjects").insert({
@@ -211,6 +301,23 @@ export async function updateSubject(id: string, input: SubjectInput) {
       return { ok: false as const, error: "Semester must be between 1 and 8." };
     }
 
+    // Guard the case-insensitive uniqueness of the new name.
+    const { data: duplicate } = await supabase
+      .from("subjects")
+      .select("id")
+      .eq("department_id", input.department_id)
+      .eq("semester", input.semester)
+      .ilike("name", name)
+      .neq("id", id)
+      .limit(1);
+
+    if (duplicate && duplicate.length > 0) {
+      return {
+        ok: false as const,
+        error: "A subject with this name already exists in that department and semester.",
+      };
+    }
+
     const { error } = await supabase
       .from("subjects")
       .update({
@@ -230,21 +337,30 @@ export async function updateSubject(id: string, input: SubjectInput) {
   }
 }
 
-/** Deletes a subject (and, by cascade, its notes). */
+/**
+ * Deletes a subject.
+ *
+ * Deletion is blocked while the subject still has notes. Removing the
+ * subject row would cascade-delete its notes and their files, and that
+ * data loss is rarely what the admin intends — the safer choice is to
+ * require the notes to be moved or deleted first. The admin panel shows
+ * the blocking reason so the next step is obvious.
+ */
 export async function deleteSubject(id: string) {
   try {
     await requireAdmin();
     const supabase = await createClientServer();
 
-    // Remove the stored files first so orphaned objects are not left behind.
-    const { data: notes } = await supabase
+    const { count } = await supabase
       .from("notes")
-      .select("id, file_path")
+      .select("id", { count: "exact", head: true })
       .eq("subject_id", id);
 
-    if (notes && notes.length > 0) {
-      const paths = notes.map((note) => note.file_path);
-      await supabase.storage.from("notes").remove(paths);
+    if (count && count > 0) {
+      return {
+        ok: false as const,
+        error: `This subject still has ${count} note${count === 1 ? "" : "s"}. Move or delete ${count === 1 ? "it" : "them"} first, then delete the subject.`,
+      };
     }
 
     const { error } = await supabase.from("subjects").delete().eq("id", id);
@@ -266,7 +382,20 @@ export async function deleteSubject(id: string) {
 export type NoteInput = {
   title: string;
   description?: string;
-  subject_id: string;
+  /**
+   * The subject to attach the note to.
+   *
+   * `subject_id` points at an existing subject. `subject` names a subject
+   * by hand and is resolved (matched case-insensitively, or created) when
+   * the admin types one that does not exist yet.
+   */
+  subject_id?: string;
+  subject?: {
+    department_id: string;
+    name: string;
+    code?: string;
+    semester: number;
+  };
   tags?: string[];
   is_published: boolean;
 };
@@ -304,13 +433,24 @@ export async function createNote(input: NoteUploadInput) {
       };
     }
 
-    // 1. Insert the note row.
+    // 1. Work out which subject the note belongs to.
+    let subjectId = input.subject_id;
+    if (!subjectId) {
+      if (!input.subject) {
+        return { ok: false as const, error: "Please choose a subject." };
+      }
+      const resolved = await resolveSubject(input.subject);
+      if (!resolved.ok) return resolved;
+      subjectId = resolved.id;
+    }
+
+    // 2. Insert the note row.
     const { data: note, error: insertError } = await supabase
       .from("notes")
       .insert({
         title,
         description: input.description?.trim() || null,
-        subject_id: input.subject_id,
+        subject_id: subjectId,
         file_path: "pending",
         file_name: input.file.name,
         file_size: input.file.size,
@@ -323,7 +463,7 @@ export async function createNote(input: NoteUploadInput) {
 
     if (insertError || !note) throw insertError ?? new Error("Insert failed.");
 
-    // 2. Upload the file to storage.
+    // 3. Upload the file to storage.
     const filePath = buildStoragePath(note.id, input.file.name);
     const { error: uploadError } = await supabase.storage
       .from("notes")
@@ -338,7 +478,7 @@ export async function createNote(input: NoteUploadInput) {
       throw uploadError;
     }
 
-    // 3. Point the note at the uploaded object.
+    // 4. Point the note at the uploaded object.
     const { error: updateError } = await supabase
       .from("notes")
       .update({ file_path: filePath })
@@ -367,12 +507,22 @@ export async function updateNote(id: string, input: NoteInput) {
     const title = input.title.trim();
     if (!title) return { ok: false as const, error: "Title is required." };
 
+    let subjectId = input.subject_id;
+    if (!subjectId) {
+      if (!input.subject) {
+        return { ok: false as const, error: "Please choose a subject." };
+      }
+      const resolved = await resolveSubject(input.subject);
+      if (!resolved.ok) return resolved;
+      subjectId = resolved.id;
+    }
+
     const { error } = await supabase
       .from("notes")
       .update({
         title,
         description: input.description?.trim() || null,
-        subject_id: input.subject_id,
+        subject_id: subjectId,
         tags: input.tags ?? [],
         is_published: input.is_published,
       })

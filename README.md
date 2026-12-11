@@ -36,12 +36,16 @@ study — no login required.
   recent uploads.
 - **Manage departments** — edit name, code, icon and description. Seeded
   departments cannot be deleted.
-- **Manage subjects** — add, edit and delete subjects with department,
-  semester, name and code.
+- **Manage subjects** — add, rename, edit the code and delete subjects you have
+  created. Deletion is blocked while a subject still has notes attached.
 - **Manage notes** — add notes with a drag-and-drop file upload (progress bar),
-  dependent department → semester → subject dropdowns, tags and a publish
+  dependent department → semester → free-text subject, tags and a publish
   toggle. Edit metadata, replace the file, unpublish, delete with confirmation.
   A searchable, filterable, paginated table lists existing notes.
+- **Subjects come only from the admin panel** — there is no pre-populated
+  subject list anywhere. The admin types the subject name; the server matches it
+  case-insensitively within the department and semester, reusing an existing
+  subject or creating a new one.
 - **Bulk-friendly** — after saving a note the form keeps the selected
   department, semester and subject so several notes can be added quickly.
 
@@ -147,15 +151,19 @@ The migrations create:
 - `department_note_counts()` and `search_notes()` RPC functions
 - `increment_download()` and `increment_view()` counter RPCs
 - A public `notes` storage bucket (50 MB limit; PDF, DOCX, PPTX, PNG, JPEG)
-- Seed data for all 13 departments and 101 subjects
+- Seed data for all 13 departments (12 diploma departments + the
+  Non-Departmental category). Subjects are **not** seeded — they are created
+  by admins from the admin panel.
 
 ### 4. Create the first admin
 
 ```bash
-node scripts/create-admin.mjs
+node scripts/create-admin.mjs "you@example.com" "your-password"
 ```
 
-The script creates the account and sets `profiles.is_admin = true`.
+The script creates the account and sets `profiles.is_admin = true`. Pass the
+password on the command line for the one-off run — it is never written to a
+file, so it cannot be committed by accident.
 
 ### 5. Run the development server
 
@@ -171,18 +179,44 @@ Open <http://localhost:3000>. The admin panel is at `/admin`.
 
 1. Sign in at `/admin`.
 2. Go to **Notes → Add note**.
-3. Pick the **department** (including Non-Departmental) — the **semester**
-   dropdown updates automatically, and then the **subject** dropdown.
-4. Enter a title and an optional description.
-5. Drop or choose the file (PDF, DOCX, PPTX, PNG or JPEG, up to 50 MB). The
+3. Pick the **department** (including Non-Departmental) and then the
+   **semester**.
+4. **Type the subject name.** The subject field is free text — there is no
+   fixed list. If the name already exists in that department and semester it is
+   reused (matching is case-insensitive, so "Physics" and "physics" are the
+   same subject); if it is new, the subject is created automatically. Existing
+   subjects for the selected department and semester appear as suggestion chips
+   to click, but you are never restricted to them. An optional subject code can
+   be given alongside.
+5. Enter a title and an optional description.
+6. Drop or choose the file (PDF, DOCX, PPTX, PNG or JPEG, up to 50 MB). The
    upload shows a progress bar.
-6. Add any tags.
-7. Leave **Published** on to make the note visible immediately, or turn it off
+7. Add any tags.
+8. Leave **Published** on to make the note visible immediately, or turn it off
    to save it as a draft.
-8. Press **Publish note**.
+9. Press **Publish note**.
 
 The department, semester and subject stay selected afterwards, so you can add
 the next note straight away.
+
+### Managing subjects
+
+**Subjects → Manage subjects** lists every subject you have created, with its
+department, semester and code. You can rename a subject, change its code, or
+delete it.
+
+Deleting a subject is **blocked while it still has notes attached** — the
+confirmation dialog explains how many notes are in the way and asks you to move
+or delete them first. This is deliberately safer than cascading the deletion
+through to the notes and their stored files.
+
+### What students see
+
+A subject appears on a department or semester page only once it has at least
+one **published** note. Subjects you create but have not filled with notes
+yet stay out of the public site, so students never land on an empty subject
+page. The homepage counters therefore read `0 notes` until you publish your
+first note.
 
 ---
 
@@ -191,11 +225,21 @@ the next note straight away.
 The `scripts/` folder contains the suites used to validate the deployment.
 Start a production server first (`npm run build && npm start`).
 
+The suites that sign in as an admin read the credentials from the
+environment — `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Nothing sensitive is stored
+in the repository:
+
+```bash
+ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="…" BASE_URL="http://localhost:3000" \
+  node scripts/smoke-test.mjs
+```
+
 | Script                     | What it checks                                                     |
 | -------------------------- | ------------------------------------------------------------------ |
 | `smoke-test.mjs`           | Schema, RLS, storage rules and the counter RPCs                    |
 | `test-admin-http.mjs`      | Admin routing, redirects and non-admin access control              |
 | `test-note-lifecycle.mjs`  | Full upload → publish → read → download → unpublish → delete flow  |
+| `test-typed-subject.mjs`   | Typed subject creation, case-insensitive reuse and cleanup         |
 | `check-admin-rls.mjs`      | Seeded-department protection and admin write permissions           |
 | `check-tamper.mjs`         | That anonymous writes to notes are rejected by RLS                 |
 | `verify-routes.mjs`        | Every public route, plus the 404 behaviour                         |

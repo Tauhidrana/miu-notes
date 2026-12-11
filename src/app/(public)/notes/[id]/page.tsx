@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import Link from "next/link";
 import { Download, Eye, Calendar, FileText, Tag } from "lucide-react";
 import { Breadcrumb } from "@/components/breadcrumb";
@@ -39,6 +40,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function NotePage({ params }: PageProps) {
+  await connection();
+
   const { id } = await params;
   const note = await getNoteById(id);
   if (!note) notFound();

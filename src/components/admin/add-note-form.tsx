@@ -23,9 +23,15 @@ import type { Department, Subject } from "@/lib/types";
 /**
  * Add-note form.
  *
- * The department -> semester -> subject dropdowns are dependent, and the
- * previous selection is intentionally preserved after a successful upload so
- * that many notes can be added quickly in a row.
+ * The department -> semester fields are dependent, and the previous selection
+ * is intentionally preserved after a successful upload so that many notes can
+ * be added quickly in a row.
+ *
+ * The subject is a free-text field: the admin types the subject name and the
+ * server matches it case-insensitively against the subjects already in that
+ * department + semester, creating it when it is new. The suggestion chips
+ * below the field only help with typing — they never restrict what can be
+ * entered.
  */
 export function AddNoteForm({
   departments,
@@ -37,7 +43,8 @@ export function AddNoteForm({
   const router = useRouter();
   const [departmentId, setDepartmentId] = useState("");
   const [semester, setSemester] = useState<string>("");
-  const [subjectId, setSubjectId] = useState("");
+  const [subjectName, setSubjectName] = useState("");
+  const [subjectCode, setSubjectCode] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
@@ -48,8 +55,9 @@ export function AddNoteForm({
   const [success, setSuccess] = useState("");
   const [pending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const subjectInputRef = useRef<HTMLInputElement>(null);
 
-  // Subjects belonging to the selected department + semester.
+  // Subjects already created for the selected department + semester.
   const filteredSubjects = useMemo(
     () =>
       subjects.filter(
@@ -60,10 +68,20 @@ export function AddNoteForm({
     [subjects, departmentId, semester],
   );
 
-  // Clear the subject selection when the department or semester changes so a
-  // stale subject id can never be submitted.
+  // Suggestions are filtered by what has been typed so far, case-insensitively.
+  const suggestions = useMemo(() => {
+    const typed = subjectName.trim().toLowerCase();
+    if (!typed) return filteredSubjects.slice(0, 6);
+    return filteredSubjects
+      .filter((subject) => subject.name.toLowerCase().includes(typed))
+      .slice(0, 6);
+  }, [filteredSubjects, subjectName]);
+
+  // Clear the subject name when the department or semester changes so a
+  // subject belonging to another department can never be submitted.
   useEffect(() => {
-    setSubjectId("");
+    setSubjectName("");
+    setSubjectCode("");
   }, [departmentId, semester]);
 
   function acceptFile(candidate: File | undefined) {
@@ -97,8 +115,16 @@ export function AddNoteForm({
       setError("Please choose a file to upload.");
       return;
     }
-    if (!subjectId) {
-      setError("Please choose a subject.");
+    if (!departmentId) {
+      setError("Please choose a department.");
+      return;
+    }
+    if (!semester) {
+      setError("Please choose a semester.");
+      return;
+    }
+    if (!subjectName.trim()) {
+      setError("Please type the subject name.");
       return;
     }
 
@@ -106,7 +132,12 @@ export function AddNoteForm({
       const result = await createNote({
         title,
         description,
-        subject_id: subjectId,
+        subject: {
+          department_id: departmentId,
+          name: subjectName,
+          code: subjectCode,
+          semester: Number(semester),
+        },
         tags: tags
           .split(",")
           .map((tag) => tag.trim())
@@ -122,7 +153,7 @@ export function AddNoteForm({
 
       setSuccess(`“${title}” added successfully.`);
 
-      // Keep department / semester / subject selected for fast bulk entry.
+      // Keep department / semester / subject filled in for fast bulk entry.
       setTitle("");
       setDescription("");
       setTags("");
@@ -237,33 +268,68 @@ export function AddNoteForm({
             </select>
           </div>
 
-          <div>
+        </div>
+
+        {/* Free-text subject name with suggestions from existing subjects. */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="sm:col-span-2">
             <label
               htmlFor="note-subject"
               className="mb-1.5 block text-sm font-medium text-brand-black"
             >
-              Subject <span className="text-red-500">*</span>
+              Subject name <span className="text-red-500">*</span>
             </label>
-            <select
+            <input
               id="note-subject"
+              ref={subjectInputRef}
               required
-              value={subjectId}
-              onChange={(event) => setSubjectId(event.target.value)}
+              value={subjectName}
+              onChange={(event) => setSubjectName(event.target.value)}
+              placeholder="e.g. Engineering Mathematics"
               disabled={!departmentId || !semester}
-              className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
+              autoComplete="off"
+              className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
+            />
+            <p className="mt-1.5 text-xs text-muted">
+              Type the subject name. If it already exists in this department
+              and semester it is reused; otherwise it is created automatically.
+            </p>
+
+            {suggestions.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {suggestions.map((subject) => (
+                  <button
+                    key={subject.id}
+                    type="button"
+                    onClick={() => {
+                      setSubjectName(subject.name);
+                      setSubjectCode(subject.code ?? "");
+                    }}
+                    className="rounded-lg border border-border-soft bg-surface px-2.5 py-1 text-xs font-medium text-brand-black/80 transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
+                  >
+                    {subject.name}
+                    {subject.code ? ` · ${subject.code}` : ""}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div>
+            <label
+              htmlFor="note-subject-code"
+              className="mb-1.5 block text-sm font-medium text-brand-black"
             >
-              <option value="">
-                {filteredSubjects.length === 0
-                  ? "No subjects for this selection"
-                  : "Select…"}
-              </option>
-              {filteredSubjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                  {subject.code ? ` (${subject.code})` : ""}
-                </option>
-              ))}
-            </select>
+              Subject code <span className="text-muted">(optional)</span>
+            </label>
+            <input
+              id="note-subject-code"
+              value={subjectCode}
+              onChange={(event) => setSubjectCode(event.target.value)}
+              placeholder="e.g. MATH101"
+              disabled={!departmentId || !semester}
+              className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
+            />
           </div>
         </div>
 

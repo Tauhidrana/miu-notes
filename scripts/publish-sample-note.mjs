@@ -31,16 +31,10 @@ endobj
 trailer<</Root 1 0 R/Size 6>>
 %%EOF`;
 
-const email = "setup-test@miu.local";
-
-// Read the admin password from the existing RLS check script rather than
-// duplicating the credential in a second file.
-const password = readFileSync("scripts/check-admin-rls.mjs", "utf8").match(
-  /ADMIN_PASSWORD = "([^"]+)"/,
-)?.[1];
-
+const email = process.env.ADMIN_EMAIL ?? "tauhidrana00@gmail.com";
+const password = process.env.ADMIN_PASSWORD;
 if (!password) {
-  console.error("Could not read the admin password from check-admin-rls.mjs");
+  console.error("Set ADMIN_PASSWORD to run this script.");
   process.exit(1);
 }
 

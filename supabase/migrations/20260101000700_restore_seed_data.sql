@@ -130,27 +130,12 @@ on conflict (slug) do update
       description = excluded.description,
       is_seeded   = excluded.is_seeded,
       sort_order  = excluded.sort_order;
+-- ---------------------------------------------------------------------
+-- Subjects are intentionally NOT seeded.
+--
+-- Subjects are created exclusively by admins through the admin panel
+-- (either from the Add Note form or the Manage Subjects page). Nothing in
+-- the migration chain pre-creates them, so a database reset starts with
+-- zero subjects and the site shows empty states until an admin adds one.
+-- ---------------------------------------------------------------------
 
--- ---------------------------------------------------------------------
--- Computer Science & Technology subjects
--- ---------------------------------------------------------------------
-insert into public.subjects (department_id, name, code, semester)
-select d.id, s.name, s.code, s.semester
-from public.departments d
-cross join (
-  values
-    ('Programming Fundamentals',  'CST-101', 1),
-    ('Digital Logic',             'CST-102', 1),
-    ('Data Structure & Algorithm','DSA-201', 3),
-    ('Database Management System','DBMS-202', 3),
-    ('Computer Architecture',    'CA-203',  3),
-    ('Operating System',          'OS-301', 5),
-    ('Computer Network',          'CN-302', 5),
-    ('Web Programming',           'WEB-303', 5),
-    ('Software Engineering',      'SE-401', 7),
-    ('Artificial Intelligence',   'AI-402', 7),
-    ('Networking & Security',    'NS-403', 7)
-) as s(name, code, semester)
-where d.slug = 'computer-science-technology'
-on conflict (department_id, name, semester) do update
-  set code = excluded.code;

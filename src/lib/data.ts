@@ -1,17 +1,18 @@
 /**
  * Public data access.
  *
- * Reference data (departments, subjects) is stable and identical for every
- * visitor, so those reads use the `"use cache"` directive and are prerendered
- * with the pages.
+ * Departments are stable reference data, identical for every visitor, so
+ * those reads use the `"use cache"` directive and are prerendered with the
+ * pages.
  *
- * Note reads are deliberately NOT cached with `"use cache"`. That directive
- * keys the cache on the function arguments, which makes it easy to serve a
- * stale snapshot — a note published after the cache was written would not
- * appear until the entry expired. Since note counts and listings change
- * whenever an admin uploads or publishes, these reads go straight to the
- * database. The queries are small, indexed and served from the same region,
- * and the public pages that use them render on demand.
+ * Subjects and notes are deliberately NOT cached with `"use cache"`. That
+ * directive keys the cache on the function arguments, which makes it easy to
+ * serve a stale snapshot — a subject or note published after the cache was
+ * written would not appear until the entry expired. Subjects are created by
+ * admins from the panel and notes are published there, so both change
+ * whenever the admin works, and both reads go straight to the database. The
+ * queries are small, indexed and served from the same region, and the public
+ * pages that use them render on demand.
  */
 
 import { createPublicClient } from "./supabase/public";
@@ -134,17 +135,46 @@ export async function getNoteCountsByDepartment(): Promise<
   return counts;
 }
 
-/** Subjects belonging to a department, optionally filtered by semester. */
+/**
+ * Subjects belonging to a department, optionally filtered by semester.
+ *
+ * Only subjects that have at least one published note are returned. Admins
+ * can create subjects ahead of time, but students should never land on a
+ * subject page that is empty — the subject appears on the public site once
+ * it has real material behind it.
+ */
 export async function getSubjects(
   departmentId: string,
   semester?: number,
 ): Promise<Subject[]> {
-  "use cache";
   const supabase = await createPublicClient();
+
+  // Resolve the subject ids that actually have published notes, then read
+  // those subjects. Doing it in two steps keeps the query index-friendly and
+  // avoids relying on PostgREST's ability to filter on an embedded relation.
+  const { data: noteSubjects, error: noteError } = await supabase
+    .from("notes")
+    .select("subject_id")
+    .eq("is_published", true);
+
+  if (noteError) throw noteError;
+
+  const publishedSubjectIds = [
+    ...new Set(
+      (noteSubjects ?? [])
+        .map((row: { subject_id: string }) => row.subject_id)
+        .filter(Boolean),
+    ),
+  ];
+
+  // Nothing is published yet — no subject has anything to show.
+  if (publishedSubjectIds.length === 0) return [];
+
   let query = supabase
     .from("subjects")
     .select("*")
     .eq("department_id", departmentId)
+    .in("id", publishedSubjectIds)
     .order("semester", { ascending: true })
     .order("name", { ascending: true });
 
@@ -161,7 +191,6 @@ export async function getSubjects(
 export async function getSubjectById(
   subjectId: string,
 ): Promise<(Subject & { department?: Department | null }) | null> {
-  "use cache";
   const supabase = await createPublicClient();
   const { data, error } = await supabase
     .from("subjects")

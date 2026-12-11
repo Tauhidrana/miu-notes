@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import Link from "next/link";
 import { FileText } from "lucide-react";
+import { Suspense } from "react";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { EmptyState, SectionTitle } from "@/components/ui";
 import {
@@ -22,8 +24,14 @@ type PageProps = {
  *
  * It is deliberately NOT pre-rendered with `generateStaticParams`: the page
  * shows live note counts, and a build-time snapshot would show zero notes
- * until the next deployment. The underlying data reads are still cached
- * (`"use cache"`), so the page stays fast.
+ * until the next deployment.
+ *
+ * The subject list lives behind a `<Suspense>` boundary so it streams in at
+ * request time. Under Cache Components the rest of the route still prerenders
+ * as a static shell, and a shell that contained the subject list would serve
+ * stale content: subjects and notes are created by admins, so a freshly
+ * published note has to appear on the very next request rather than when the
+ * cached entry happened to expire.
  */
 export const instant = false;
 
@@ -39,26 +47,6 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
   const semester = SEMESTERS.includes(parsedSemester as never)
     ? parsedSemester
     : undefined;
-
-  const [subjects, notes, counts] = await Promise.all([
-    getSubjects(department.id, semester),
-    getNotesByDepartment(department.id, semester),
-    getNoteCountsByDepartment(),
-  ]);
-
-  const totalForDepartment = counts[department.id] ?? 0;
-
-  // Group the department's notes by subject so each subject card can show the
-  // notes it contains without the student needing another click.
-  const notesBySubject = new Map<string, typeof notes>();
-  notes.forEach((note) => {
-    const bucket = notesBySubject.get(note.subject_id);
-    if (bucket) {
-      bucket.push(note);
-    } else {
-      notesBySubject.set(note.subject_id, [note]);
-    }
-  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -90,9 +78,9 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
               {department.description}
             </p>
           ) : null}
-          <p className="mt-2 text-xs font-medium text-muted">
-            {formatCount(totalForDepartment)} notes available in this department
-          </p>
+          <Suspense fallback={null}>
+            <DepartmentNoteCount departmentId={department.id} />
+          </Suspense>
         </div>
       </header>
 
@@ -126,7 +114,91 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
         </div>
       </div>
 
-      {/* Subject list */}
+      {/* The subject list streams in at request time so newly published
+          notes show up immediately. */}
+      <Suspense fallback={<SubjectListSkeleton />}>
+        <SubjectList
+          departmentId={department.id}
+          departmentSlug={department.slug}
+          semester={semester}
+        />
+      </Suspense>
+    </div>
+  );
+}
+
+/**
+ * The number of published notes in a department.
+ *
+ * Streamed at request time so the count reflects notes the admin has just
+ * published rather than a prerendered snapshot.
+ */
+async function DepartmentNoteCount({ departmentId }: { departmentId: string }) {
+  await connection();
+
+  const counts = await getNoteCountsByDepartment();
+  const total = counts[departmentId] ?? 0;
+
+  return (
+    <p className="mt-2 text-xs font-medium text-muted">
+      {formatCount(total)} notes available in this department
+    </p>
+  );
+}
+
+/** Placeholder shown while the subject list streams in. */
+function SubjectListSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div className="mb-3 h-5 w-48 animate-pulse rounded-md bg-surface" />
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <li
+            key={index}
+            className="h-24 animate-pulse rounded-[14px] border border-border-soft bg-surface/70"
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The subjects of a department, with the published notes under each one.
+ *
+ * Runs at request time — `connection()` keeps it out of the prerendered
+ * shell so the listing always reflects the current database.
+ */
+async function SubjectList({
+  departmentId,
+  departmentSlug,
+  semester,
+}: {
+  departmentId: string;
+  departmentSlug: string;
+  semester?: number;
+}) {
+  await connection();
+
+  const [subjects, notes] = await Promise.all([
+    getSubjects(departmentId, semester),
+    getNotesByDepartment(departmentId, semester),
+  ]);
+
+  // Group the department's notes by subject so each subject card can show the
+  // notes it contains without the student needing another click.
+  const notesBySubject = new Map<string, typeof notes>();
+  notes.forEach((note) => {
+    const bucket = notesBySubject.get(note.subject_id);
+    if (bucket) {
+      bucket.push(note);
+    } else {
+      notesBySubject.set(note.subject_id, [note]);
+    }
+  });
+
+  return (
+    <>
       <SectionTitle
         title={semester ? `Semester ${semester} Subjects` : "All Subjects"}
         subtitle={
@@ -161,7 +233,7 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
             return (
               <li key={subject.id}>
                 <Link
-                  href={`/departments/${department.slug}/subjects/${subject.id}`}
+                  href={`/departments/${departmentSlug}/subjects/${subject.id}`}
                   className="group flex h-full flex-col rounded-[14px] border border-border-soft bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md"
                 >
                   <div className="mb-2 flex items-start justify-between gap-2">
@@ -203,6 +275,6 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
           })}
         </ul>
       )}
-    </div>
+    </>
   );
 }

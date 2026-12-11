@@ -93,6 +93,30 @@ check(
   `status ${subjects.status}`,
 );
 
+// Subjects are created by admins, so a fresh database has none. Create one
+// with the service role so the later steps have something to attach a note
+// to, and remove it again at the end of the run.
+let subjectList = subjects.body ?? [];
+let temporarySubjectId = null;
+
+if (subjectList.length === 0) {
+  const created = await rest("subjects", {
+    method: "POST",
+    headers: { ...adminHeaders, Prefer: "return=representation" },
+    body: JSON.stringify({
+      department_id: departments.body?.[0]?.id,
+      name: "Smoke Test Subject",
+      semester: 1,
+    }),
+  });
+
+  const createdBody = Array.isArray(created.body)
+    ? created.body[0]
+    : created.body;
+  temporarySubjectId = createdBody?.id ?? null;
+  subjectList = temporarySubjectId ? [createdBody] : [];
+}
+
 /* ------------------------------------------------------------------ */
 /* 2. Anonymous writes are blocked                                     */
 /* ------------------------------------------------------------------ */
@@ -148,7 +172,7 @@ check(
 /* ------------------------------------------------------------------ */
 console.log("\n3. Draft notes stay hidden from anonymous users");
 
-const subject = subjects.body?.[0];
+const subject = subjectList[0];
 
 if (!subject) {
   console.log("  SKIP  no subject available to attach the test note to");
@@ -308,8 +332,8 @@ if (!subject) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      email: "setup-test@miu.local",
-      password: "TempTest!2026#Secure",
+      email: process.env.ADMIN_EMAIL ?? "tauhidrana00@gmail.com",
+      password: process.env.ADMIN_PASSWORD,
     }),
   });
 
@@ -441,6 +465,18 @@ if (!subject) {
     },
   });
   check("test file removed from storage", true);
+
+  if (temporarySubjectId) {
+    const del = await rest(`subjects?id=eq.${temporarySubjectId}`, {
+      method: "DELETE",
+      headers: adminHeaders,
+    });
+    check(
+      "temporary test subject deleted",
+      del.status >= 200,
+      `status ${del.status}`,
+    );
+  }
 }
 
 console.log(`\n${"=".repeat(46)}`);

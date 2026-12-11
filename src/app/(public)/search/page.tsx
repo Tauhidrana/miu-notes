@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { GlobalSearch } from "@/components/global-search";
 import { NoteCard } from "@/components/note-card";
 import { EmptyState } from "@/components/ui";
@@ -22,6 +23,8 @@ export const instant = false;
 
 /** Full search results page. Supports a ?q= query parameter. */
 export default async function SearchPage({ searchParams }: PageProps) {
+  await connection();
+
   const { q } = await searchParams;
   const query = (q ?? "").trim();
 

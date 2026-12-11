@@ -68,14 +68,39 @@ const subjects = await rest(
   { headers: adminHeaders },
 );
 
-// Use the Civil Engineering semester 3 subject so we can assert the
-// department / semester / subject page chain.
-const target = subjects.body?.find(
-  (subject) => subject.name === "Hydraulics" || subject.name === "Data Structure & Algorithm",
-);
+// Subjects are created by admins, so a fresh database has none. Create one
+// the way the admin panel does — by typing a subject name — so the test
+// covers the real flow and can assert the department / semester / subject
+// page chain.
+let target = subjects.body?.[0];
+let temporarySubjectId = null;
 
 if (!target) {
-  console.error("No suitable subject found.");
+  const probeName = "Lifecycle Probe Subject";
+  const departmentList = await rest(
+    "departments?select=id,slug,name&slug=eq.civil-engineering",
+    { headers: adminHeaders },
+  );
+  const probeDepartment = departmentList.body?.[0];
+
+  const created = await rest("subjects", {
+    method: "POST",
+    headers: { ...adminHeaders, Prefer: "return=representation" },
+    body: JSON.stringify({
+      department_id: probeDepartment?.id,
+      name: probeName,
+      semester: 3,
+    }),
+  });
+  const createdBody = Array.isArray(created.body)
+    ? created.body[0]
+    : created.body;
+  target = createdBody;
+  temporarySubjectId = createdBody?.id ?? null;
+}
+
+if (!target) {
+  console.error("Could not create a subject for the lifecycle test.");
   process.exit(1);
 }
 console.log(`  using subject: ${target.name} (sem ${target.semester})`);
@@ -302,6 +327,14 @@ await fetch(`${url}/storage/v1/object/notes/${filePath}`, {
   headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
 });
 check("test note and file removed", true);
+
+if (temporarySubjectId) {
+  await rest(`subjects?id=eq.${temporarySubjectId}`, {
+    method: "DELETE",
+    headers: adminHeaders,
+  });
+  check("temporary test subject removed", true);
+}
 
 console.log(`\n${"=".repeat(46)}`);
 console.log(`  ${passed} passed, ${failed} failed`);

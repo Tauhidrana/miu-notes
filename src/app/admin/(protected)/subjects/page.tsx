@@ -17,7 +17,8 @@ export const instant = false;
 export default async function AdminSubjectsPage() {
   const supabase = await createClientServer();
 
-  const [{ data: departments }, { data: subjects }] = await Promise.all([
+  const [{ data: departments }, { data: subjects }, { data: notes }] =
+    await Promise.all([
     supabase
       .from("departments")
       .select("*")
@@ -29,12 +30,23 @@ export default async function AdminSubjectsPage() {
       .order("department_id", { ascending: true })
       .order("semester", { ascending: true })
       .order("name", { ascending: true }),
+    supabase.from("notes").select("subject_id"),
   ]);
+
+  // Notes per subject, so the delete dialog can explain what blocks a
+  // deletion instead of silently failing.
+  const noteCounts: Record<string, number> = {};
+  for (const note of notes ?? []) {
+    const subjectId = (note as { subject_id: string }).subject_id;
+    if (!subjectId) continue;
+    noteCounts[subjectId] = (noteCounts[subjectId] ?? 0) + 1;
+  }
 
   return (
     <SubjectManager
       departments={(departments ?? []) as Department[]}
       subjects={subjects ?? []}
+      noteCounts={noteCounts}
     />
   );
 }

@@ -18,8 +18,8 @@ const env = Object.fromEntries(
 );
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3111";
-const EMAIL = process.env.ADMIN_EMAIL ?? "setup-test@miu.local";
-const PASSWORD = process.env.ADMIN_PASSWORD ?? "TempTest!2026#Secure";
+const EMAIL = process.env.ADMIN_EMAIL ?? "tauhidrana00@gmail.com";
+const PASSWORD = process.env.ADMIN_PASSWORD;
 
 let passed = 0;
 let failed = 0;
@@ -152,8 +152,12 @@ const subjects = await fetch(`${BASE}/admin/subjects`, {
 });
 const subjectsHtml = await subjects.text();
 check(
-  "subjects admin lists seeded subjects",
-  subjectsHtml.includes("Engineering Mathematics"),
+  "subjects admin renders the subject management screen",
+  subjectsHtml.includes("Manage Subjects") || subjectsHtml.includes("Subjects"),
+);
+check(
+  "subjects admin offers a new-subject form",
+  subjectsHtml.includes("New Subject"),
 );
 
 const newNote = await fetch(`${BASE}/admin/notes/new`, {
@@ -162,6 +166,14 @@ const newNote = await fetch(`${BASE}/admin/notes/new`, {
 const newNoteHtml = await newNote.text();
 check("add-note form renders", newNoteHtml.includes("Add Note"));
 check("add-note form has the file input", newNoteHtml.includes("note-file"));
+check(
+  "add-note form has a free-text subject name input",
+  newNoteHtml.includes('id="note-subject"'),
+);
+check(
+  "add-note form has an optional subject code input",
+  newNoteHtml.includes('id="note-subject-code"'),
+);
 check(
   "add-note form has the dependent dropdowns",
   newNoteHtml.includes("note-department") &&
@@ -177,7 +189,8 @@ console.log("\n5. Non-admin access is blocked");
 // Sign in as a fresh, non-admin user.
 const suffix = Date.now();
 const studentEmail = `student-probe-${suffix}@miu.local`;
-const studentPassword = "StudentProbe!2026#Secure";
+// Generated at runtime so no password literal is stored in the repository.
+const studentPassword = `Probe!${suffix}Aa1`;
 
 const createStudent = await fetch(
   `${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users`,

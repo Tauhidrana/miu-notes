@@ -48,7 +48,10 @@ async function rest(path, options = {}) {
 const signIn = await fetch(`${url}/auth/v1/token?grant_type=password`, {
   method: "POST",
   headers: { apikey: "[REDACTED]", "Content-Type": "application/json" },
-  body: JSON.stringify({ email: "setup-test@miu.local", password: "[REDACTED]" }),
+  body: JSON.stringify({
+    email: process.env.ADMIN_EMAIL ?? "tauhidrana00@gmail.com",
+    password: process.env.ADMIN_PASSWORD,
+  }),
 });
 
 const session = signIn.ok ? await signIn.json() : null;
@@ -60,9 +63,34 @@ const adminJwtHeaders = {
 };
 
 const subject = await rest("subjects?select=id&limit=1", { headers: adminHeaders });
-const subjectId = subject.body?.[0]?.id;
+let subjectId = subject.body?.[0]?.id;
+let temporarySubjectId = null;
+
+// Subjects are created by admins, so a fresh database has none. Create one
+// with the service role so the tamper checks have a target, and remove it
+// again when the run finishes.
 if (!subjectId) {
-  console.log("No subject available.");
+  const departments = await rest("departments?select=id&limit=1", {
+    headers: adminHeaders,
+  });
+  const created = await rest("subjects", {
+    method: "POST",
+    headers: { ...adminHeaders, Prefer: "return=representation" },
+    body: JSON.stringify({
+      department_id: departments.body?.[0]?.id,
+      name: "Tamper Test Subject",
+      semester: 1,
+    }),
+  });
+  const createdBody = Array.isArray(created.body)
+    ? created.body[0]
+    : created.body;
+  subjectId = createdBody?.id ?? null;
+  temporarySubjectId = subjectId;
+}
+
+if (!subjectId) {
+  console.log("Could not create a subject for the tamper test.");
   process.exit(1);
 }
 
@@ -155,4 +183,10 @@ if (seededId && session?.access_token) {
 }
 
 await rest(`notes?id=eq.${noteId}`, { method: "DELETE", headers: adminHeaders });
+if (temporarySubjectId) {
+  await rest(`subjects?id=eq.${temporarySubjectId}`, {
+    method: "DELETE",
+    headers: adminHeaders,
+  });
+}
 console.log("cleaned up.");

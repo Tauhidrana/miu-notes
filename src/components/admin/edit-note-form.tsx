@@ -45,7 +45,8 @@ export function EditNoteForm({
     note.department?.id ?? note.subject?.department?.id ?? "",
   );
   const [semester, setSemester] = useState(String(note.subject?.semester ?? ""));
-  const [subjectId, setSubjectId] = useState(note.subject_id);
+  const [subjectName, setSubjectName] = useState(note.subject?.name ?? "");
+  const [subjectCode, setSubjectCode] = useState(note.subject?.code ?? "");
   const [isPublished, setIsPublished] = useState(note.is_published);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
@@ -63,6 +64,15 @@ export function EditNoteForm({
     [subjects, departmentId, semester],
   );
 
+  // Suggestions are filtered by what has been typed so far, case-insensitively.
+  const suggestions = useMemo(() => {
+    const typed = subjectName.trim().toLowerCase();
+    if (!typed) return filteredSubjects.slice(0, 6);
+    return filteredSubjects
+      .filter((subject) => subject.name.toLowerCase().includes(typed))
+      .slice(0, 6);
+  }, [filteredSubjects, subjectName]);
+
   function saveMetadata(event: React.FormEvent) {
     event.preventDefault();
     setError("");
@@ -72,7 +82,12 @@ export function EditNoteForm({
       const result = await updateNote(note.id, {
         title,
         description,
-        subject_id: subjectId,
+        subject: {
+          department_id: departmentId,
+          name: subjectName,
+          code: subjectCode,
+          semester: Number(semester),
+        },
         tags: tags
           .split(",")
           .map((tag) => tag.trim())
@@ -190,7 +205,8 @@ export function EditNoteForm({
                 value={departmentId}
                 onChange={(event) => {
                   setDepartmentId(event.target.value);
-                  setSubjectId("");
+                  setSubjectName("");
+                  setSubjectCode("");
                 }}
                 className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
               >
@@ -216,7 +232,8 @@ export function EditNoteForm({
                 value={semester}
                 onChange={(event) => {
                   setSemester(event.target.value);
-                  setSubjectId("");
+                  setSubjectName("");
+                  setSubjectCode("");
                 }}
                 className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
               >
@@ -229,28 +246,61 @@ export function EditNoteForm({
               </select>
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label
                 htmlFor="edit-subject"
                 className="mb-1.5 block text-sm font-medium text-brand-black"
               >
-                Subject
+                Subject name
               </label>
-              <select
+              <input
                 id="edit-subject"
                 required
-                value={subjectId}
-                onChange={(event) => setSubjectId(event.target.value)}
-                className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
+                value={subjectName}
+                onChange={(event) => setSubjectName(event.target.value)}
+                placeholder="e.g. Engineering Mathematics"
+                autoComplete="off"
+                className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
+              />
+              <p className="mt-1.5 text-xs text-muted">
+                Typing an existing subject name (in any case) reuses it; a new
+                name creates the subject.
+              </p>
+
+              {suggestions.length > 0 ? (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {suggestions.map((subject) => (
+                    <button
+                      key={subject.id}
+                      type="button"
+                      onClick={() => {
+                        setSubjectName(subject.name);
+                        setSubjectCode(subject.code ?? "");
+                      }}
+                      className="rounded-lg border border-border-soft bg-surface px-2.5 py-1 text-xs font-medium text-brand-black/80 transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
+                    >
+                      {subject.name}
+                      {subject.code ? ` · ${subject.code}` : ""}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div>
+              <label
+                htmlFor="edit-subject-code"
+                className="mb-1.5 block text-sm font-medium text-brand-black"
               >
-                <option value="">Select…</option>
-                {filteredSubjects.map((subject) => (
-                  <option key={subject.id} value={subject.id}>
-                    {subject.name}
-                    {subject.code ? ` (${subject.code})` : ""}
-                  </option>
-                ))}
-              </select>
+                Subject code
+              </label>
+              <input
+                id="edit-subject-code"
+                value={subjectCode}
+                onChange={(event) => setSubjectCode(event.target.value)}
+                placeholder="e.g. MATH101"
+                className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
+              />
             </div>
           </div>
 
