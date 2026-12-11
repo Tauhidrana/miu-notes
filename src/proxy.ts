@@ -68,13 +68,28 @@ export async function proxy(request: NextRequest) {
       // note page would only produce a soft 404. The proxy runs before
       // rendering starts, so it is the right place to decide the status.
       //
-      // Rewriting to a path that matches no route makes the router fall
-      // through to its own 404 handling, which renders the app's
-      // `not-found.tsx` with a real 404 status.
+      // The body is fetched from the app's own not-found route so the
+      // student sees the same branded screen as every other missing route.
+      // Returning the response from here (rather than rewriting) keeps the
+      // 404 status on every host: a rewrite lands on a prerendered page,
+      // and that page's cached 200 status would win.
       const notFoundUrl = request.nextUrl.clone();
-      notFoundUrl.pathname = "/404";
+      notFoundUrl.pathname = "/not-found-page";
       notFoundUrl.search = "";
-      return NextResponse.rewrite(notFoundUrl);
+
+      const rendered = await fetch(notFoundUrl, {
+        headers: { "x-middleware-rewrite": "1" },
+      });
+
+      return new NextResponse(rendered.body, {
+        status: 404,
+        headers: {
+          "content-type":
+            rendered.headers.get("content-type") ?? "text/html; charset=utf-8",
+          "cache-control":
+            "private, no-cache, no-store, max-age=0, must-revalidate",
+        },
+      });
     }
 
     return response;

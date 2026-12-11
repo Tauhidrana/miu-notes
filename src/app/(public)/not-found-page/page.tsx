@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import NotFoundScreen from "@/components/not-found-screen";
 
 /**
  * Dedicated route the proxy rewrites to when a note does not exist or is no
  * longer published.
  *
- * The proxy rewrites the request here before rendering starts. This route
- * then raises `notFound()`, which renders the app's styled 404 screen. Because
- * the route runs at request time (see `instant = false` below) the 404 status
- * is decided before the response starts streaming, so clients and crawlers
- * receive a genuine 404 rather than a soft one.
+ * The rewrite happens before rendering starts, so the proxy can set the HTTP
+ * status to 404 on the response. The route renders at request time
+ * (`connection()` plus `instant = false`) so it is never served from a
+ * prerendered cache entry, which would override the status with a 200.
  */
 export const instant = false;
 
@@ -21,5 +20,5 @@ export const metadata: Metadata = {
 
 export default async function NoteNotFoundRoute() {
   await connection();
-  notFound();
+  return <NotFoundScreen />;
 }
