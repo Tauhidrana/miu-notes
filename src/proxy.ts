@@ -1,0 +1,146 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+/**
+ * Request proxy (Next.js 16 renamed `middleware` to `proxy`).
+ *
+ * Refreshes the Supabase session on every request so Server Components always
+ * see a valid session, and blocks unauthenticated or non-admin users from the
+ * entire `/admin` tree.
+ *
+ * The `is_admin` check is a defence-in-depth measure — the database RLS
+ * policies remain the authoritative enforcement layer, so even if this
+ * proxy were bypassed an anonymous user still could not write data.
+ *
+ * It also resolves note existence for `/notes/[id]`. Under Cache Components
+ * the prerendered shell commits the response to `200 OK` before the page body
+ * runs, so a `notFound()` thrown from the page would render the 404 UI under
+ * a 200 status. The official guidance is to return a request-time 404 from
+ * Proxy, which runs before rendering starts.
+ */
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value),
+          );
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+        },
+      },
+    },
+  );
+
+  // Refresh the session cookie if it is close to expiry.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+
+  // Published-note existence check. Runs before rendering so a missing or
+  // unpublished note produces a real 404 status.
+  const noteId = extractNoteId(pathname);
+  if (noteId) {
+    const { data: note } = await supabase
+      .from("notes")
+      .select("id")
+      .eq("id", noteId)
+      .eq("is_published", true)
+      .maybeSingle();
+
+    if (!note) {
+      // Return the 404 directly from the proxy.
+      //
+      // Under Cache Components the prerendered shell commits the response to
+      // 200 before the page body runs, so a `notFound()` thrown from the
+      // note page would only produce a soft 404. The proxy runs before
+      // rendering starts, so it is the right place to decide the status.
+      //
+      // Rewriting to a path that matches no route makes the router fall
+      // through to its own 404 handling, which renders the app's
+      // `not-found.tsx` with a real 404 status.
+      const notFoundUrl = request.nextUrl.clone();
+      notFoundUrl.pathname = "/404";
+      notFoundUrl.search = "";
+      return NextResponse.rewrite(notFoundUrl);
+    }
+
+    return response;
+  }
+
+  if (!pathname.startsWith("/admin")) {
+    return response;
+  }
+
+  // The login and forbidden screens must stay reachable for signed-out
+  // visitors, otherwise redirecting to them would loop forever.
+  const isAuthPage =
+    pathname === "/admin/login" || pathname === "/admin/forbidden";
+  if (isAuthPage) {
+    return response;
+  }
+
+  // Not signed in -> send to the admin login page.
+  if (!user) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/admin/login";
+    loginUrl.search = "";
+    // Preserve the intended destination so the user lands where they wanted.
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Signed in but not an admin -> forbid.
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_admin")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile?.is_admin) {
+    const forbiddenUrl = request.nextUrl.clone();
+    forbiddenUrl.pathname = "/admin/forbidden";
+    forbiddenUrl.search = "";
+    return NextResponse.redirect(forbiddenUrl);
+  }
+
+  // An admin who is already signed in has no use for the login screen.
+  if (pathname === "/admin/login") {
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = "/admin";
+    dashboardUrl.search = "";
+    return NextResponse.redirect(dashboardUrl);
+  }
+
+  return response;
+}
+
+/**
+ * Extracts the note id from a `/notes/<id>` path.
+ *
+ * Returns null for any other path. Ids that are not UUIDs are still returned
+ * so the existence check runs and the request is answered with a 404 rather
+ * than falling through to the page.
+ */
+function extractNoteId(pathname: string): string | null {
+  const match = pathname.match(/^\/notes\/([^/]+)$/);
+  if (!match) return null;
+
+  return decodeURIComponent(match[1]);
+}
+
+export const config = {
+  matcher: ["/admin/:path*", "/notes/:id"],
+};
