@@ -33,18 +33,67 @@ export function PasswordResetForm() {
   useEffect(() => {
     const supabase = createClientBrowser();
 
-    // The hash is read by the client on creation, so the session may already
-    // be there. If it is not, the recovery link is still being processed.
-    supabase.auth.getSession().then(({ data, error }) => {
+    /*
+     * The recovery link carries the session in the URL fragment.
+     *
+     * Supabase's client picks that fragment up on creation, but the
+     * exchange is asynchronous. Calling `getSession()` straight away
+     * races that exchange and resolves *before* the session exists, which
+     * made a perfectly good link report itself as invalid.
+     *
+     * So the fragment is handled explicitly here: the tokens are read
+     * from the URL, handed to `setSession`, and the form waits for that
+     * to finish before it decides whether the link is usable.
+     */
+    async function establishSession() {
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const accessToken = hash.get("access_token");
+      const refreshToken = hash.get("refresh_token");
+      const type = hash.get("type");
+
+      // A provider error arrives as an error in the fragment.
+      const errorDescription = hash.get("error_description");
+      if (errorDescription) {
+        setState("error");
+        setMessage(errorDescription);
+        return;
+      }
+
+      if (accessToken && refreshToken) {
+        const { error: setError } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+
+        if (setError) {
+          setState("error");
+          setMessage(
+            "This reset link is invalid or has expired. Please request a new one.",
+          );
+          return;
+        }
+
+        setState("ready");
+        return;
+      }
+
+      // No fragment to read: fall back to whatever session the client
+      // already holds.
+      const { data, error } = await supabase.auth.getSession();
       if (error || !data.session) {
         setState("error");
         setMessage(
-          "This reset link is invalid or has expired. Please request a new one.",
+          type
+            ? "This reset link is invalid or has expired. Please request a new one."
+            : "This page is only reached from a password reset email.",
         );
         return;
       }
+
       setState("ready");
-    });
+    }
+
+    establishSession();
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session) setState("ready");
