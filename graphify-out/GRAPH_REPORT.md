@@ -5,28 +5,28 @@
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 664 nodes · 1299 edges · 54 communities (33 shown, 12 thin omitted)
+- 663 nodes · 1298 edges · 54 communities (33 shown, 12 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ede68136`
+- Built from commit: `e7968936`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - createClientServer
-- edit-note-form.tsx
-- MIU Notes — agent guide
 - constants.ts
+- MIU Notes — agent guide
+- app/layout.tsx
 - dependencies
 - devDependencies
 - compilerOptions
 - (public)/notes/[id]/page.tsx
-- data.ts
-- (protected)/layout.tsx
-- global-search.tsx
 - cn
+- logo.tsx
+- global-search.tsx
+- notes/page.tsx
 - MIU Notes
 - test-note-flow.mjs
 - test-upload-lifecycle.mjs
@@ -67,23 +67,23 @@
 3. `formatCount()` - 23 edges
 4. `compilerOptions` - 16 edges
 5. `formatBytes()` - 15 edges
-6. `createTestSession()` - 14 edges
-7. `requireAdmin()` - 14 edges
-8. `toErrorResult()` - 14 edges
-9. `GlobalSearch()` - 14 edges
+6. `requireAdmin()` - 14 edges
+7. `toErrorResult()` - 14 edges
+8. `GlobalSearch()` - 14 edges
+9. `createTestSession()` - 14 edges
 10. `Button()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `signIn()` --calls--> `createTestSession()`  [EXTRACTED]
-  scripts/screenshot.mjs → scripts/lib/test-session.mjs
-- `AdminLayout()` --calls--> `isAdmin`  [EXTRACTED]
-  src/app/admin/(protected)/layout.tsx → src/lib/auth.ts
 - `saveMetadata()` --calls--> `updateNote()`  [EXTRACTED]
   src/components/admin/edit-note-form.tsx → src/app/admin/actions.ts
 - `togglePublish()` --calls--> `setNotePublished()`  [EXTRACTED]
   src/components/admin/edit-note-form.tsx → src/app/admin/actions.ts
 - `togglePublished()` --calls--> `setNotePublished()`  [EXTRACTED]
   src/components/admin/notes-table.tsx → src/app/admin/actions.ts
+- `remove()` --calls--> `deleteNote()`  [EXTRACTED]
+  src/components/admin/notes-table.tsx → src/app/admin/actions.ts
+- `AdminLayout()` --calls--> `isAdmin`  [EXTRACTED]
+  src/app/admin/(protected)/layout.tsx → src/lib/auth.ts
 
 ## Import Cycles
 - None detected.
@@ -91,20 +91,20 @@
 ## Communities (54 total, 12 thin omitted)
 
 ### Community 0 - "createClientServer"
-Cohesion: 0.08
-Nodes (51): AdminAuthError, createDepartment(), createNote(), createSubject(), deleteDepartment(), deleteNote(), deleteSubject(), DepartmentInput (+43 more)
+Cohesion: 0.07
+Nodes (56): AdminAuthError, createDepartment(), createNote(), createSubject(), deleteDepartment(), deleteNote(), deleteSubject(), DepartmentInput (+48 more)
 
-### Community 1 - "edit-note-form.tsx"
-Cohesion: 0.11
-Nodes (30): AddNoteForm(), acceptFile(), runUpload(), submit(), SubjectSuggestion, EditNoteForm(), saveMetadata(), togglePublish() (+22 more)
+### Community 1 - "constants.ts"
+Cohesion: 0.07
+Nodes (52): metadata, AdminNewNotePage(), instant, metadata, AddNoteForm(), acceptFile(), runUpload(), submit() (+44 more)
 
 ### Community 2 - "MIU Notes — agent guide"
 Cohesion: 0.17
 Nodes (11): Brand rules, Deployment, Folder structure, graphify, MIU Notes — agent guide, Next.js upgrade reminders, Run / build, Summary (+3 more)
 
-### Community 3 - "constants.ts"
-Cohesion: 0.08
-Nodes (21): metadata, metadata, GET(), MobileTabBar(), RecoveryRedirect(), SiteFooter(), Logo(), LogoDark() (+13 more)
+### Community 3 - "app/layout.tsx"
+Cohesion: 0.15
+Nodes (14): metadata, viewport, ServiceWorkerRegistrar(), syncThemeColor(), systemTheme(), Theme, THEME_COLORS, ThemeContext (+6 more)
 
 ### Community 4 - "dependencies"
 Cohesion: 0.06
@@ -119,24 +119,24 @@ Cohesion: 0.07
 Nodes (28): dom, dom.iterable, esnext, **/*.mts, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules (+20 more)
 
 ### Community 7 - "(public)/notes/[id]/page.tsx"
-Cohesion: 0.09
-Nodes (34): EditNotePage(), instant, metadata, PageProps, AdminDashboardPage(), DashboardStats, instant, metadata (+26 more)
+Cohesion: 0.10
+Nodes (28): EditNotePage(), instant, metadata, PageProps, AdminDashboardPage(), DashboardStats, instant, metadata (+20 more)
 
-### Community 8 - "data.ts"
+### Community 8 - "cn"
 Cohesion: 0.07
-Nodes (50): AdminNewNotePage(), instant, metadata, AdminNotesPage(), instant, metadata, PageProps, DepartmentsPage() (+42 more)
+Nodes (56): DepartmentsPage(), instant, metadata, DepartmentNoteCount(), DepartmentPage(), generateMetadata(), instant, PageProps (+48 more)
 
-### Community 9 - "(protected)/layout.tsx"
+### Community 9 - "logo.tsx"
 Cohesion: 0.07
-Nodes (25): AdminLayout(), metadata, metadata, viewport, instant, metadata, AdminNav(), AdminNavRail() (+17 more)
+Nodes (24): metadata, AdminLayout(), metadata, instant, metadata, AdminNav(), AdminNavRail(), LINKS (+16 more)
 
 ### Community 10 - "global-search.tsx"
 Cohesion: 0.20
 Nodes (8): EMPTY_RECENT, GlobalSearch(), notifyRecentChanged(), readRecentSearches(), recentListeners, SearchResult, useRecentSearches(), writeRecentSearches()
 
-### Community 11 - "cn"
-Cohesion: 0.11
-Nodes (29): DepartmentPage(), instant, PageProps, BLANK, DepartmentRow, Filters, PdfViewer(), NAV (+21 more)
+### Community 11 - "notes/page.tsx"
+Cohesion: 0.20
+Nodes (10): AdminNotesPage(), instant, metadata, PageProps, NotesTable(), applyFilters(), buildHref(), remove() (+2 more)
 
 ### Community 12 - "MIU Notes"
 Cohesion: 0.09
@@ -167,7 +167,7 @@ Cohesion: 0.33
 Nodes (6): public.admin_dashboard_stats(), public.department_note_counts(), public.search_notes(), public.departments, public.notes, public.subjects
 
 ### Community 21 - "test-typed-subject.mjs"
-Cohesion: 0.28
+Cohesion: 0.32
 Nodes (7): check(), [email, password], env, main(), publicClient, purgeProbes(), service
 
 ### Community 23 - "check-tamper.mjs"
@@ -223,24 +223,24 @@ Cohesion: 0.50
 Nodes (3): redirectList, redirectUrls, token
 
 ## Knowledge Gaps
-- **226 isolated node(s):** `eslintConfig`, `nextConfig`, `$schema`, `@dietrichgebert/ponytail`, `@tarquinen/opencode-dcp@latest` (+221 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 308 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **226 isolated node(s):** `name`, `version`, `private`, `dev`, `build` (+221 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 307 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `createClientServer`, `edit-note-form.tsx`, `constants.ts`, `(public)/notes/[id]/page.tsx`, `data.ts`, `(protected)/layout.tsx`, `global-search.tsx`?**
+- **Why does `cn()` connect `cn` to `createClientServer`, `logo.tsx`, `global-search.tsx`, `constants.ts`?**
   _High betweenness centrality (0.039) - this node is a cross-community bridge._
-- **Why does `createClientServer()` connect `createClientServer` to `data.ts`, `constants.ts`, `(public)/notes/[id]/page.tsx`?**
+- **Why does `createClientServer()` connect `createClientServer` to `constants.ts`, `notes/page.tsx`, `(public)/notes/[id]/page.tsx`?**
   _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **Why does `formatCount()` connect `data.ts` to `constants.ts`, `global-search.tsx`, `cn`, `(public)/notes/[id]/page.tsx`?**
+- **Why does `formatCount()` connect `cn` to `constants.ts`, `global-search.tsx`, `notes/page.tsx`, `(public)/notes/[id]/page.tsx`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **What connects `eslintConfig`, `nextConfig`, `$schema` to the rest of the system?**
+- **What connects `name`, `version`, `private` to the rest of the system?**
   _226 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `createClientServer` be split into smaller, more focused modules?**
-  _Cohesion score 0.08090957165520889 - nodes in this community are weakly interconnected._
-- **Should `edit-note-form.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10741971207087486 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0711849957374254 - nodes in this community are weakly interconnected._
 - **Should `constants.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08253968253968254 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06771929824561404 - nodes in this community are weakly interconnected._
+- **Should `dependencies` be split into smaller, more focused modules?**
+  _Cohesion score 0.0625 - nodes in this community are weakly interconnected._
