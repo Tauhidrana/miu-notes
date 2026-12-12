@@ -91,7 +91,11 @@ async function readNote(id) {
   return data?.[0] ?? null;
 }
 
-/** Counts the objects currently in the notes bucket. */
+/**
+ * Counts the real objects currently in the notes bucket.
+ *
+ * Folder placeholders are filtered out — see {@link listObjects}.
+ */
 async function listObjects() {
   const response = await fetch(`${SUPABASE_URL}/storage/v1/object/list/notes`, {
     method: "POST",
@@ -103,7 +107,15 @@ async function listObjects() {
     body: JSON.stringify({ limit: 1000, prefix: "" }),
   });
   const data = await response.json();
-  return Array.isArray(data) ? data : [];
+  if (!Array.isArray(data)) return [];
+
+  // Storage also returns a placeholder row for every folder prefix that has
+  // been used — an entry with no metadata and no size. Those are directory
+  // markers rather than stored files, and Supabase keeps listing them after
+  // the files inside are deleted, so they are not counted here.
+  return data.filter(
+    (object) => object.metadata !== null && object.metadata !== undefined,
+  );
 }
 
 /* ------------------------------------------------------------------ */
