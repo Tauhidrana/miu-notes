@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Recently Added Notes",
   description:
     "The newest lecture notes and study materials added to MIU Notes, updated as soon as an admin publishes.",
+  alternates: { canonical: "/recent" },
 };
 
 /**

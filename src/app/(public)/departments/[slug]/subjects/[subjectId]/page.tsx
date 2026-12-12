@@ -25,7 +25,7 @@ export const instant = false;
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { subjectId } = await params;
+  const { slug, subjectId } = await params;
   const subject = await getSubjectById(subjectId);
   if (!subject) return { title: "Subject not found" };
 
@@ -34,6 +34,7 @@ export async function generateMetadata({
     description: `Download ${subject.name} notes for semester ${subject.semester}${
       subject.department ? ` — ${subject.department.name}` : ""
     } on MIU Notes.`,
+    alternates: { canonical: `/departments/${slug}/subjects/${subjectId}` },
   };
 }
 

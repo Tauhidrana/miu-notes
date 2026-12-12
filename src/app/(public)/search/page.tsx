@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Search",
   description:
     "Search every note on MIU Notes by title, subject, department or tag.",
+  alternates: { canonical: "/search" },
 };
 
 type PageProps = {

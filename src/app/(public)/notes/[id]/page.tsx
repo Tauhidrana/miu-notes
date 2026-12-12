@@ -45,6 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description:
       note.description ??
       `${note.title} — ${note.subject?.name ?? "Notes"} on MIU Notes. Read online or download free.`,
+    alternates: { canonical: `/notes/${id}` },
   };
 }
 

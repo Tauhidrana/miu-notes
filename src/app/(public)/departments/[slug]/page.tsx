@@ -53,6 +53,7 @@ export async function generateMetadata({
     description:
       department.description ??
       `Browse ${department.name} subjects and download lecture notes for every semester on MIU Notes.`,
+    alternates: { canonical: `/departments/${slug}` },
   };
 }
 

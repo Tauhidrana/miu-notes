@@ -13,6 +13,7 @@ export const metadata = {
   title: "MIU Notes — Free Lecture Notes for Every Department",
   description:
     "Read and download lecture notes, lab sheets and exam materials for every department of the Diploma in Engineering programme. Free for every student.",
+  alternates: { canonical: "/" },
 };
 
 /**

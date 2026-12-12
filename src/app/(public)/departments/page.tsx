@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "All Departments",
   description:
     "Browse every department of the MIU Notes platform — 12 diploma departments plus shared Non-Departmental subjects.",
+  alternates: { canonical: "/departments" },
 };
 
 /**

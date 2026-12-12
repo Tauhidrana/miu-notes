@@ -33,7 +33,17 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: SITE.fullName }],
   creator: SITE.fullName,
-  alternates: { canonical: "/" },
+  /*
+   * No `alternates.canonical` here on purpose.
+   *
+   * A canonical declared in the root layout is inherited by every page, so
+   * each subpage would claim the homepage as its canonical URL — which tells
+   * a crawler the page is a duplicate of "/".
+   *
+   * Next.js does not emit a canonical on its own, so each public route
+   * declares its own self-referencing one. `metadataBase` turns the relative
+   * path into an absolute URL.
+   */
   openGraph: {
     type: "website",
     locale: "en_BD",
