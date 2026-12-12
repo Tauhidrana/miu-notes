@@ -13,7 +13,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClientServer } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
-import { MAX_FILE_SIZE_BYTES, SEMESTERS } from "@/lib/constants";
+import { MAX_FILE_SIZE_BYTES, SEMESTERS, isAllowedAdminEmail } from "@/lib/constants";
 
 /** Thrown when the caller is not allowed to perform the action. */
 class AdminAuthError extends Error {
@@ -680,6 +680,17 @@ export async function signIn(email: string, password: string) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return { ok: false as const, error: "Could not sign in." };
+
+    // The allowlist is the single authority on who may administer the
+    // platform. It is checked on every sign-in path, so an account that
+    // holds the admin flag but is not on the list is still refused.
+    if (!isAllowedAdminEmail(user.email)) {
+      await supabase.auth.signOut();
+      return {
+        ok: false as const,
+        error: "This account does not have admin access.",
+      };
+    }
 
     const { data: profile } = await supabase
       .from("profiles")

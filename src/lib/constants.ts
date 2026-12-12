@@ -33,6 +33,28 @@ export const NAV_LINKS = [
 /** Slug reserved for the cross-department "Non-Departmental" category. */
 export const NON_DEPARTMENTAL_SLUG = "non-departmental";
 
+/**
+ * The only accounts allowed to administer the platform.
+ *
+ * This is the allowlist enforced on every sign-in path — password and Google
+ * OAuth alike. An address that is not listed here is denied admin access even
+ * if it holds a valid session and even if its `profiles.is_admin` flag says
+ * otherwise.
+ *
+ * It is deliberately a small, explicit list rather than a domain rule, so a
+ * new account on the same Gmail domain cannot silently gain admin rights.
+ */
+export const ADMIN_EMAILS = [
+  "tauhidrana00@gmail.com",
+  "mdjah90@gmail.com",
+] as const;
+
+/** True when the address is on the admin allowlist. */
+export function isAllowedAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return (ADMIN_EMAILS as readonly string[]).includes(email.trim().toLowerCase());
+}
+
 /** Semesters run from 1 to 8 across every diploma programme. */
 export const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 export type Semester = (typeof SEMESTERS)[number];

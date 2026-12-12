@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAllowedAdminEmail } from "@/lib/constants";
 
 /**
  * Request proxy (Next.js 16 renamed `middleware` to `proxy`).
@@ -146,7 +147,9 @@ export async function proxy(request: NextRequest) {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profile?.is_admin) {
+  // The allowlist is checked as well as the flag, so a session that outlives
+  // its admin rights is refused even if the profile row still says yes.
+  if (!profile?.is_admin || !isAllowedAdminEmail(user.email)) {
     const forbiddenUrl = request.nextUrl.clone();
     forbiddenUrl.pathname = "/admin/forbidden";
     forbiddenUrl.search = "";

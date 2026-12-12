@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { requestPasswordReset, signIn } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GoogleSignInButton } from "@/components/admin/google-sign-in-button";
 
 /**
  * Admin sign-in form.
@@ -119,6 +120,19 @@ export function LoginForm() {
           {resetPending ? "Sending…" : "Forgot your password?"}
         </button>
       ) : null}
+
+      <div className="relative py-1">
+        <div aria-hidden="true" className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-line" />
+        </div>
+        <div className="relative flex justify-center">
+          <span className="bg-bg-subtle px-3 text-xs font-medium uppercase tracking-wider text-muted">
+            or
+          </span>
+        </div>
+      </div>
+
+      <GoogleSignInButton />
     </form>
   );
 }
