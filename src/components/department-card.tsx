@@ -1,49 +1,85 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { Department } from "@/lib/types";
 import { formatCount } from "@/lib/constants";
+import { getDepartmentIcon } from "@/lib/department-icons";
+import { cn } from "@/lib/utils";
 
 /**
- * Department card shown on the homepage grid.
- * `count` is the number of published notes in that department.
+ * A department card.
+ *
+ * The icon comes from the slug-to-icon map rather than the emoji stored in
+ * the database, so every device renders the same, properly weighted glyph.
+ * It sits in a soft tinted square, which gives the grid enough colour to be
+ * scannable without turning it into a rainbow.
  */
 export function DepartmentCard({
   department,
   count,
+  className,
+  headingLevel = 3,
 }: {
   department: Department;
   count: number;
+  className?: string;
+  /**
+   * The heading level of the department name.
+   *
+   * The card is used in two places: directly under the page `h1` in the
+   * departments directory (level 2), and under a section `h2` on the
+   * homepage (level 3). Getting this wrong skips a level and breaks the
+   * heading outline that screen-reader users navigate by.
+   */
+  headingLevel?: 2 | 3;
 }) {
+  const { icon: Icon, tint, color } = getDepartmentIcon(
+    department.slug,
+    department.name,
+  );
+
+  const Heading = `h${headingLevel}` as "h2" | "h3";
+
   return (
     <Link
       href={`/departments/${department.slug}`}
-      className="group flex flex-col rounded-[14px] border border-border-soft bg-white p-5 shadow-sm shadow-black/[0.03] transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-lg hover:shadow-brand-blue/10"
+      className={cn(
+        "group flex h-full flex-col rounded-xl border border-line bg-bg-raised p-4 shadow-xs transition-all duration-[var(--duration-base)] hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md",
+        className,
+      )}
     >
-      <span
-        aria-hidden="true"
-        className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-blue-soft text-xl transition-transform group-hover:scale-105"
-      >
-        {department.icon ?? "📘"}
-      </span>
-
-      <h3 className="text-[15px] font-semibold leading-snug text-brand-black">
-        {department.name}
-      </h3>
-
-      {department.code ? (
-        <span className="mt-1.5 inline-flex w-fit rounded-md bg-surface px-2 py-0.5 text-[11px] font-semibold tracking-wide text-muted">
-          {department.code}
-        </span>
-      ) : null}
-
-      <div className="mt-4 flex items-center justify-between border-t border-border-soft pt-3">
-        <span className="text-xs font-medium text-muted">
-          {formatCount(count)} {count === 1 ? "note" : "notes"}
-        </span>
+      <div className="flex items-start justify-between gap-3">
         <span
           aria-hidden="true"
-          className="text-brand-blue transition-transform group-hover:translate-x-0.5"
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-[var(--duration-base)] group-hover:scale-105",
+            tint,
+            color,
+          )}
         >
-          →
+          <Icon className="size-[22px]" strokeWidth={1.75} />
+        </span>
+
+        {department.code ? (
+          <span className="rounded-md bg-bg-inset px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+            {department.code}
+          </span>
+        ) : null}
+      </div>
+
+      <Heading className="mt-3 text-[14px] font-semibold leading-snug text-ink transition-colors group-hover:text-accent">
+        {department.name}
+      </Heading>
+
+      <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <span className="tabular text-[12px] font-medium text-muted">
+          {formatCount(count)} {count === 1 ? "note" : "notes"}
+        </span>
+
+        <span
+          aria-hidden="true"
+          className="text-subtle transition-all duration-[var(--duration-base)] group-hover:translate-x-0.5 group-hover:text-accent"
+        >
+          <ArrowRight className="size-4" strokeWidth={1.75} />
         </span>
       </div>
     </Link>

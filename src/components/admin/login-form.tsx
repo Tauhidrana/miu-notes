@@ -2,8 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { requestPasswordReset, signIn } from "@/app/admin/actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 /**
  * Admin sign-in form.
@@ -56,50 +58,36 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label
-          htmlFor="email"
-          className="mb-1.5 block text-sm font-medium text-brand-black"
-        >
-          Email address
-        </label>
-        <input
-          id="email"
-          type="email"
-          required
-          autoComplete="username"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="admin@miu.edu.bd"
-          className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-        />
-      </div>
+      <Input
+        id="email"
+        name="email"
+        type="email"
+        required
+        autoComplete="username"
+        label="Email address"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        placeholder="admin@miu.edu.bd"
+      />
 
-      <div>
-        <label
-          htmlFor="password"
-          className="mb-1.5 block text-sm font-medium text-brand-black"
-        >
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          placeholder="••••••••"
-          className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-        />
-      </div>
+      <Input
+        id="password"
+        name="password"
+        type="password"
+        required
+        autoComplete="current-password"
+        label="Password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        placeholder="••••••••"
+      />
 
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
         >
-          <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : null}
@@ -107,9 +95,9 @@ export function LoginForm() {
       {resetSent ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
+          className="flex items-start gap-2 rounded-xl border border-success/20 bg-success-soft px-3.5 py-2.5 text-sm text-success"
         >
-          <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>
             If that address has an account, a reset link is on its way. Open it
             on this device to choose a new password.
@@ -117,27 +105,16 @@ export function LoginForm() {
         </div>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {pending ? (
-          <>
-            <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-            Signing in…
-          </>
-        ) : (
-          "Sign in"
-        )}
-      </button>
+      <Button type="submit" loading={pending} className="w-full">
+        {pending ? "Signing in…" : "Sign in"}
+      </Button>
 
       {!resetSent ? (
         <button
           type="button"
           onClick={handleReset}
           disabled={resetPending || email.trim() === ""}
-          className="w-full text-center text-sm font-medium text-brand-blue transition-colors hover:text-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full text-center text-sm font-medium text-accent transition-colors hover:text-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {resetPending ? "Sending…" : "Forgot your password?"}
         </button>

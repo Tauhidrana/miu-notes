@@ -27,7 +27,9 @@ async function rest(path, options = {}) {
     headers: serviceHeaders,
     ...options,
   });
-  return response.json();
+  // A DELETE returns no body, so parsing it as JSON would throw.
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 
 const departments = await rest("departments?select=slug,name&order=sort_order");
@@ -41,6 +43,18 @@ const PROBE_NOTE = "Route Probe Note";
 const [nonDepartmental] = await rest(
   "departments?select=id,slug,name&slug=eq.non-departmental",
 );
+
+// A previous run that failed part-way can leave the probe rows behind, and
+// the subject name is unique per department and semester. Clearing the stale
+// rows first keeps the run repeatable.
+await rest(`notes?title=eq.${encodeURIComponent(PROBE_NOTE)}`, {
+  method: "DELETE",
+  headers: serviceHeaders,
+});
+await rest(`subjects?name=eq.${encodeURIComponent(PROBE_SUBJECT)}`, {
+  method: "DELETE",
+  headers: serviceHeaders,
+});
 
 const createdSubject = await rest("subjects", {
   method: "POST",

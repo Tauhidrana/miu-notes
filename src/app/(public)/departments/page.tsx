@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { DepartmentCard } from "@/components/department-card";
-import { SectionTitle } from "@/components/ui";
+import { PageHeader } from "@/components/ui/surface";
 import { getDepartments, getNoteCountsByDepartment } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -27,18 +27,19 @@ export default async function DepartmentsPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <SectionTitle
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <PageHeader
         title="All Departments"
         subtitle="Every department has subjects and notes organised semester by semester."
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {departments.map((department) => (
           <DepartmentCard
             key={department.id}
             department={department}
             count={counts[department.id] ?? 0}
+            headingLevel={2}
           />
         ))}
       </div>
@@ -47,7 +48,7 @@ export default async function DepartmentsPage() {
         Looking for common subjects?{" "}
         <Link
           href="/departments/non-departmental"
-          className="font-semibold text-brand-blue hover:text-brand-blue-dark"
+          className="font-semibold text-accent transition-colors hover:text-accent-hover"
         >
           Visit Non-Departmental
         </Link>

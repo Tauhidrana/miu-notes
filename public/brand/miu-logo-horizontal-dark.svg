@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" role="img" aria-label="MIU Notes logo">
+  <defs>
+    <linearGradient id="miu-hd-arrow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93c5fd"/>
+      <stop offset="0.5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="miu-hd-dot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+
+  <!--
+    The dark-theme counterpart of miu-logo-horizontal.svg.
+
+    The artwork is copied across unchanged; only the ink colour is swapped
+    from near-black to white so the mark keeps its contrast on a dark
+    surface. The blue swoosh and the blue "i" dot are untouched.
+  -->
+
+  <g fill="none" stroke="#f8fafc" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 170 V60 L156 143 L204 100"/>
+    <path d="M247 102 V170"/>
+    <path d="M306 102 V137 A35 35 0 0 0 376 137 V102"/>
+  </g>
+
+  <circle cx="247" cy="60" r="13" fill="url(#miu-hd-dot)"/>
+
+  <path d="M239 208 C340 212 415 190 462 143 L449 130 C405 168 335 196 239 208 Z" fill="url(#miu-hd-arrow)"/>
+  <polygon points="479,100 424,119 482,148" fill="#3b82f6" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+
+  <text x="540" y="128" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="50" font-weight="600" letter-spacing="10" fill="#f8fafc">NOTES</text>
+</svg>

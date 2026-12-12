@@ -4,8 +4,11 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { Suspense } from "react";
-import { Breadcrumb } from "@/components/breadcrumb";
-import { EmptyState, SectionTitle } from "@/components/ui";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { EmptyState } from "@/components/ui/states";
+import { SectionTitle, SkeletonList } from "@/components/ui/surface";
+import { Badge } from "@/components/ui/surface";
 import {
   getDepartmentBySlug,
   getNoteCountsByDepartment,
@@ -13,6 +16,8 @@ import {
   getSubjects,
 } from "@/lib/data";
 import { SEMESTERS, formatCount } from "@/lib/constants";
+import { getDepartmentIcon } from "@/lib/department-icons";
+import { cn } from "@/lib/utils";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -35,6 +40,22 @@ type PageProps = {
  */
 export const instant = false;
 
+/** Generates the page title for a department. */
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const department = await getDepartmentBySlug(slug);
+  if (!department) return { title: "Department not found" };
+
+  return {
+    title: department.name,
+    description:
+      department.description ??
+      `Browse ${department.name} subjects and download lecture notes for every semester on MIU Notes.`,
+  };
+}
+
 /** Department detail page: semester tabs + subject list for the selection. */
 export default async function DepartmentPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
@@ -48,81 +69,82 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
     ? parsedSemester
     : undefined;
 
+  const { icon: Icon, tint, color } = getDepartmentIcon(
+    department.slug,
+    department.name,
+  );
+
+  const semesterItems = [
+    {
+      label: "All",
+      href: `/departments/${department.slug}`,
+      value: semester === undefined ? "all" : undefined,
+    },
+    ...SEMESTERS.map((value) => ({
+      label: `Sem ${value}`,
+      href: `/departments/${department.slug}?semester=${value}`,
+      value: semester === value ? String(value) : undefined,
+    })),
+  ];
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <Breadcrumb
         items={[{ label: "Departments", href: "/departments" }, { label: department.name }]}
       />
 
       {/* Department header */}
-      <header className="mb-8 flex flex-col gap-4 rounded-[16px] border border-border-soft bg-gradient-to-br from-brand-blue-soft to-white p-6 sm:flex-row sm:items-center sm:p-8">
+      <header className="mt-4 flex flex-col gap-4 rounded-xl border border-line bg-bg-raised p-5 shadow-xs sm:flex-row sm:items-center sm:p-7">
         <span
           aria-hidden="true"
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm"
+          className={cn(
+            "flex size-14 shrink-0 items-center justify-center rounded-xl sm:size-16",
+            tint,
+            color,
+          )}
         >
-          {department.icon ?? "📘"}
+          <Icon className="size-7 sm:size-8" strokeWidth={1.75} />
         </span>
-        <div className="min-w-0">
+
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-brand-black sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {department.name}
             </h1>
             {department.code ? (
-              <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold tracking-wide text-brand-blue shadow-sm">
-                {department.code}
-              </span>
+              <Badge tone="accent">{department.code}</Badge>
             ) : null}
           </div>
+
           {department.description ? (
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
               {department.description}
             </p>
           ) : null}
+
           <Suspense fallback={null}>
             <DepartmentNoteCount departmentId={department.id} />
           </Suspense>
         </div>
       </header>
 
-      {/* Semester tabs */}
-      <div className="mb-8">
-        <p className="mb-3 text-sm font-semibold text-brand-black">Semester</p>
-        <div className="thin-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          <Link
-            href={`/departments/${department.slug}`}
-            className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-              semester === undefined
-                ? "bg-brand-blue text-white shadow-sm shadow-brand-blue/20"
-                : "border border-border-soft bg-white text-brand-black/70 hover:border-brand-blue/40 hover:text-brand-black"
-            }`}
-          >
-            All
-          </Link>
-          {SEMESTERS.map((value) => (
-            <Link
-              key={value}
-              href={`/departments/${department.slug}?semester=${value}`}
-              className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-                semester === value
-                  ? "bg-brand-blue text-white shadow-sm shadow-brand-blue/20"
-                  : "border border-border-soft bg-white text-brand-black/70 hover:border-brand-blue/40 hover:text-brand-black"
-              }`}
-            >
-              Semester {value}
-            </Link>
-          ))}
-        </div>
+      {/* Semester selector */}
+      <div className="mt-7">
+        <h2 className="mb-2.5 text-sm font-bold text-ink">Semester</h2>
+        <SegmentedControl items={semesterItems} />
       </div>
 
       {/* The subject list streams in at request time so newly published
           notes show up immediately. */}
-      <Suspense fallback={<SubjectListSkeleton />}>
-        <SubjectList
-          departmentId={department.id}
-          departmentSlug={department.slug}
-          semester={semester}
-        />
-      </Suspense>
+      <div className="mt-8">
+        <Suspense fallback={<SubjectListSkeleton />}>
+          <SubjectList
+            departmentId={department.id}
+            departmentSlug={department.slug}
+            semester={semester}
+          />
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -140,27 +162,15 @@ async function DepartmentNoteCount({ departmentId }: { departmentId: string }) {
   const total = counts[departmentId] ?? 0;
 
   return (
-    <p className="mt-2 text-xs font-medium text-muted">
-      {formatCount(total)} notes available in this department
+    <p className="tabular mt-2 text-xs font-medium text-muted">
+      {formatCount(total)} {total === 1 ? "note" : "notes"} available
     </p>
   );
 }
 
 /** Placeholder shown while the subject list streams in. */
 function SubjectListSkeleton() {
-  return (
-    <div aria-hidden="true">
-      <div className="mb-3 h-5 w-48 animate-pulse rounded-md bg-surface" />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <li
-            key={index}
-            className="h-24 animate-pulse rounded-[14px] border border-border-soft bg-surface/70"
-          />
-        ))}
-      </ul>
-    </div>
-  );
+  return <SkeletonList count={6} />;
 }
 
 /**
@@ -200,17 +210,20 @@ async function SubjectList({
   return (
     <>
       <SectionTitle
-        title={semester ? `Semester ${semester} Subjects` : "All Subjects"}
+        title={semester ? `Semester ${semester} subjects` : "All subjects"}
         subtitle={
           semester
             ? `${subjects.length} subject${subjects.length === 1 ? "" : "s"} in this semester.`
-            : "All subjects offered in this department."
+            : "Every subject offered in this department."
         }
       />
 
       {subjects.length === 0 ? (
         <EmptyState
-          title={semester ? `No subjects for semester ${semester} yet` : "No subjects yet"}
+          icon={<FileText />}
+          title={
+            semester ? `No subjects for semester ${semester} yet` : "No subjects yet"
+          }
           message={
             semester
               ? "Subjects for this semester have not been added yet. Try another semester."
@@ -219,7 +232,7 @@ async function SubjectList({
           action={
             <Link
               href="/departments"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+              className="inline-flex h-11 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
             >
               Browse departments
             </Link>
@@ -230,39 +243,40 @@ async function SubjectList({
           {subjects.map((subject) => {
             const subjectNotes = notesBySubject.get(subject.id) ?? [];
             const count = subjectNotes.length;
+
             return (
               <li key={subject.id}>
                 <Link
                   href={`/departments/${departmentSlug}/subjects/${subject.id}`}
-                  className="group flex h-full flex-col rounded-[14px] border border-border-soft bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md"
+                  className="group flex h-full flex-col rounded-xl border border-line bg-bg-raised p-4 shadow-xs transition-all duration-[var(--duration-base)] hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
                 >
                   <div className="mb-2 flex items-start justify-between gap-2">
-                    <span className="rounded-md bg-brand-blue-soft px-2 py-0.5 text-[11px] font-semibold text-brand-blue">
-                      Sem {subject.semester}
-                    </span>
+                    <Badge tone="neutral">Sem {subject.semester}</Badge>
                     {subject.code ? (
-                      <span className="text-[11px] font-medium text-muted">
+                      <span className="text-[11px] font-semibold tracking-wide text-muted">
                         {subject.code}
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="font-semibold leading-snug text-brand-black group-hover:text-brand-blue">
+
+                  <h3 className="font-semibold leading-snug text-ink transition-colors group-hover:text-accent">
                     {subject.name}
                   </h3>
-                  <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs text-muted">
-                    <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+
+                  <p className="tabular mt-auto flex items-center gap-1.5 pt-3 text-xs text-muted">
+                    <FileText aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
                     {count} {count === 1 ? "note" : "notes"}
                   </p>
                 </Link>
 
                 {/* Notes published under this subject, listed for quick access. */}
                 {subjectNotes.length > 0 ? (
-                  <ul className="mt-2 space-y-1.5 border-t border-border-soft pt-2">
+                  <ul className="mt-2 space-y-0.5 border-t border-line pt-2">
                     {subjectNotes.map((note) => (
                       <li key={note.id}>
                         <Link
                           href={`/notes/${note.id}`}
-                          className="block truncate rounded-lg px-2 py-1.5 text-sm text-brand-black/80 transition-colors hover:bg-surface hover:text-brand-blue"
+                          className="block truncate rounded-lg px-2 py-1.5 text-sm text-ink/80 transition-colors hover:bg-bg-inset hover:text-accent"
                         >
                           {note.title}
                         </Link>

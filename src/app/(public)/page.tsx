@@ -1,16 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight, BookOpen, Download, Users } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
 import { DepartmentCard } from "@/components/department-card";
-import { SectionTitle } from "@/components/ui";
+import { NoteRow } from "@/components/note-row";
+import { SectionTitle } from "@/components/ui/surface";
+import { Logo } from "@/components/ui/logo";
 import { getDepartments, getNoteCountsByDepartment, getRecentNotes } from "@/lib/data";
-import { SITE, formatCount, formatDate } from "@/lib/constants";
+import { formatCount } from "@/lib/constants";
 
 export const metadata = {
-  title: `${SITE.name} — ${SITE.tagline}`,
-  description: SITE.description,
+  title: "MIU Notes — Free Lecture Notes for Every Department",
+  description:
+    "Read and download lecture notes, lab sheets and exam materials for every department of the Diploma in Engineering programme. Free for every student.",
 };
 
 /**
@@ -40,63 +42,53 @@ export default async function HomePage() {
   return (
     <>
       {/* ---------------------------------------------------------------- Hero */}
-      <section className="relative overflow-hidden border-b border-border-soft bg-surface">
-        {/* Soft brand-blue glow behind the logo, echoing the logo's accent. */}
+      <section className="relative overflow-hidden border-b border-line bg-bg-subtle">
+        {/*
+          A single soft wash of the brand accent behind the mark. The logo
+          itself is the loudest element on the screen, so the background
+          stays quiet.
+        */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-blue/10 blur-3xl"
+          className="pointer-events-none absolute inset-x-0 -top-40 h-80 bg-[radial-gradient(60%_100%_at_50%_0%,var(--accent-soft)_0%,transparent_70%)]"
         />
 
-        <div className="relative mx-auto max-w-3xl px-4 py-14 text-center sm:px-6 sm:py-20">
-          <Image
-            src="/logo.png"
-            alt={`${SITE.name} logo`}
-            width={132}
-            height={132}
-            priority
-            className="mx-auto mb-6 h-28 w-28 object-contain sm:h-32 sm:w-32"
-          />
+        <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-12 text-center sm:px-6 sm:pb-16 sm:pt-16">
+          <div className="mx-auto mb-6 flex w-fit items-center justify-center">
+            <Logo variant="mark" priority className="h-14 w-auto sm:h-16" />
+          </div>
 
-          <h1 className="text-3xl font-bold tracking-tight text-brand-black sm:text-4xl">
-            {SITE.name}{" "}
-            <span className="text-brand-blue">Notes</span>
+          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Every note you need, in one place
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-base text-muted sm:text-lg">
-            {SITE.tagline}
-          </p>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted">
-            Lecture notes, lab sheets and exam materials for every department of
-            the Diploma in Engineering programme — free for every student.
+          <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+            Lecture notes, lab sheets and exam materials for every department
+            of the Diploma in Engineering programme — free for every student.
           </p>
 
-          <div className="mx-auto mt-8 max-w-xl">
+          <div className="mx-auto mt-7 max-w-xl">
             <GlobalSearch variant="hero" />
           </div>
 
           {/* Quick stats */}
-          <dl className="mx-auto mt-10 grid max-w-lg grid-cols-3 gap-3 sm:gap-6">
-            <div className="rounded-xl border border-border-soft bg-white px-3 py-3 shadow-sm">
-              <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
-                Departments
-              </dt>
-              <dd className="mt-0.5 text-xl font-bold text-brand-black">
-                {departments.length}
-              </dd>
-            </div>
-            <div className="rounded-xl border border-border-soft bg-white px-3 py-3 shadow-sm">
-              <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
-                Notes
-              </dt>
-              <dd className="mt-0.5 text-xl font-bold text-brand-black">
-                {formatCount(totalNotes)}
-              </dd>
-            </div>
-            <div className="rounded-xl border border-border-soft bg-white px-3 py-3 shadow-sm">
-              <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
-                Semesters
-              </dt>
-              <dd className="mt-0.5 text-xl font-bold text-brand-black">8</dd>
-            </div>
+          <dl className="mx-auto mt-9 grid max-w-lg grid-cols-3 gap-2.5 sm:gap-4">
+            {[
+              { label: "Departments", value: String(departments.length) },
+              { label: "Notes", value: formatCount(totalNotes) },
+              { label: "Semesters", value: "8" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-xl border border-line bg-bg-raised px-3 py-3 shadow-xs"
+              >
+                <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
+                  {stat.label}
+                </dt>
+                <dd className="tabular mt-0.5 text-xl font-bold text-ink">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
           </dl>
         </div>
       </section>
@@ -109,15 +101,15 @@ export default async function HomePage() {
           action={
             <Link
               href="/departments"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue transition-colors hover:text-brand-blue-dark"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
             >
               View all
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
             </Link>
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {departments.map((department) => (
             <DepartmentCard
               key={department.id}
@@ -130,18 +122,18 @@ export default async function HomePage() {
 
       {/* -------------------------------------------------------- Recent notes */}
       {recentNotes.length > 0 ? (
-        <section className="border-t border-border-soft bg-surface">
+        <section className="border-t border-line bg-bg-subtle">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
             <SectionTitle
               title="Recently Added"
               subtitle="The newest notes uploaded across all departments."
               action={
                 <Link
-                  href="/search"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue transition-colors hover:text-brand-blue-dark"
+                  href="/recent"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
                 >
                   Browse all
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 </Link>
               }
             />
@@ -149,31 +141,7 @@ export default async function HomePage() {
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {recentNotes.map((note) => (
                 <li key={note.id}>
-                  <Link
-                    href={`/notes/${note.id}`}
-                    className="group flex h-full flex-col rounded-[14px] border border-border-soft bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md"
-                  >
-                    <div className="mb-2 flex items-center gap-2 text-xs text-muted">
-                      <span className="rounded-md bg-brand-blue-soft px-2 py-0.5 font-semibold text-brand-blue">
-                        Sem {note.subject?.semester}
-                      </span>
-                      <span className="truncate">{note.subject?.name}</span>
-                    </div>
-                    <p className="font-semibold leading-snug text-brand-black group-hover:text-brand-blue">
-                      {note.title}
-                    </p>
-                    <div className="mt-auto flex items-center gap-4 pt-3 text-xs text-muted">
-                      <span className="inline-flex items-center gap-1">
-                        <Download aria-hidden="true" className="h-3.5 w-3.5" />
-                        {formatCount(note.download_count)}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
-                        {formatCount(note.view_count)}
-                      </span>
-                      <span className="ml-auto">{formatDate(note.created_at)}</span>
-                    </div>
-                  </Link>
+                  <NoteRow note={note} className="h-full" />
                 </li>
               ))}
             </ul>
@@ -187,38 +155,42 @@ export default async function HomePage() {
           title="How MIU Notes works"
           subtitle="Three steps and the material is yours."
         />
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {[
             {
-              icon: <Users aria-hidden="true" className="h-5 w-5" />,
+              icon: Users,
               title: "Pick your department",
               body: "Civil, CSE, Electrical, Mechanical and 10 more — including shared Non-Departmental subjects.",
             },
             {
-              icon: <BookOpen aria-hidden="true" className="h-5 w-5" />,
+              icon: BookOpen,
               title: "Choose a semester",
               body: "Subjects are organised across semesters 1 to 8 so you always find the right syllabus.",
             },
             {
-              icon: <Download aria-hidden="true" className="h-5 w-5" />,
+              icon: Download,
               title: "Read or download",
               body: "Preview any PDF right in the browser, or download the file and keep it for offline study.",
             },
-          ].map((step, index) => (
-            <div
-              key={step.title}
-              className="rounded-[14px] border border-border-soft bg-white p-6 shadow-sm"
-            >
-              <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue-soft text-brand-blue">
-                {step.icon}
-              </span>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-brand-blue">
-                Step {index + 1}
-              </p>
-              <h3 className="font-semibold text-brand-black">{step.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
-            </div>
-          ))}
+          ].map((step, index) => {
+            const Icon = step.icon;
+
+            return (
+              <div
+                key={step.title}
+                className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs sm:p-6"
+              >
+                <span className="mb-4 flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                  <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                </span>
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-accent">
+                  Step {index + 1}
+                </p>
+                <h3 className="font-semibold text-ink">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </>

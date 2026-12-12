@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { createClientServer } from "@/lib/supabase/server";
 import { AddNoteForm } from "@/components/admin/add-note-form";
-import { Card } from "@/components/ui";
+import { Card } from "@/components/ui/surface";
+import { getDepartmentIcon } from "@/lib/department-icons";
 import type { DepartmentOption } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -28,7 +30,7 @@ export default async function AdminNewNotePage() {
   // downloaded just to open this page.
   const { data: departments } = await supabase
     .from("departments")
-    .select("id, name, icon, sort_order")
+    .select("id, name, icon, slug, sort_order")
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
 
@@ -47,37 +49,50 @@ export default async function AdminNewNotePage() {
       <div>
         <Link
           href="/admin/notes"
-          className="text-sm font-medium text-muted transition-colors hover:text-brand-blue"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-accent"
         >
-          ← Back to notes
+          <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          Back to notes
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-brand-black">
-          Add Note
-        </h1>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">Add Note</h1>
         <p className="mt-1 text-sm text-muted">
           Upload a file and attach it to a department, semester and subject.
         </p>
       </div>
 
-      <AddNoteForm
-        departments={(departments ?? []) as DepartmentOption[]}
-      />
+      <AddNoteForm departments={(departments ?? []) as DepartmentOption[]} />
 
       {/* Reference: how many subjects exist per department.
           Subjects are created by the admin, so this starts at zero and grows
           as real subjects are added. The counts come from a single grouped
           query rather than loading every subject row into memory. */}
       <Card className="p-5">
-        <h2 className="mb-3 font-semibold text-brand-black">Reference</h2>
+        <h2 className="mb-3 font-semibold text-ink">Subjects per department</h2>
         <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {departments?.map((department) => {
             const count = subjectCounts[department.id] ?? 0;
+            const { icon: Icon, tint, color } = getDepartmentIcon(
+              department.slug,
+              department.name,
+            );
+
             return (
-              <li key={department.id} className="flex items-center justify-between gap-3">
-                <span className="truncate text-brand-black/80">
-                  {department.icon} {department.name}
+              <li
+                key={department.id}
+                className="flex min-w-0 items-center justify-between gap-3"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${tint} ${color}`}
+                  >
+                    <Icon className="size-4" strokeWidth={1.75} />
+                  </span>
+                  <span className="min-w-0 truncate text-ink/80">
+                    {department.name}
+                  </span>
                 </span>
-                <span className="shrink-0 text-xs text-muted">
+                <span className="tabular shrink-0 text-xs text-muted">
                   {count} subject{count === 1 ? "" : "s"}
                 </span>
               </li>

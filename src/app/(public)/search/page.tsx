@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { Search } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
-import { NoteCard } from "@/components/note-card";
-import { EmptyState } from "@/components/ui";
+import { NoteRow } from "@/components/note-row";
+import { EmptyState } from "@/components/ui/states";
 import { searchNotes } from "@/lib/data";
-import { fileExtension } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -31,51 +31,53 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const notes = query.length >= 2 ? await searchNotes(query, 60) : [];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <h1 className="mb-2 text-2xl font-bold tracking-tight text-brand-black sm:text-3xl">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
         Search notes
       </h1>
-      <p className="mb-6 text-sm text-muted">
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">
         Search across note titles, subjects, departments and tags.
       </p>
 
-      <div className="mb-8">
+      <div className="mt-5">
         <GlobalSearch variant="compact" autoFocus={query.length === 0} />
       </div>
 
-      {query.length === 0 ? (
-        <EmptyState
-          title="Start typing to search"
-          message="Enter at least two characters — try a subject name like “Mathematical” or a department like “Electrical”."
-        />
-      ) : query.length < 2 ? (
-        <EmptyState
-          title="Keep typing"
-          message="Please enter at least two characters to search."
-        />
-      ) : notes.length === 0 ? (
-        <EmptyState
-          title={`No results for “${query}”`}
-          message="Try a different spelling, a broader keyword, or browse the departments instead."
-        />
-      ) : (
-        <>
-          <p className="mb-4 text-sm text-muted">
-            {notes.length} {notes.length === 1 ? "result" : "results"} for{" "}
-            <span className="font-semibold text-brand-black">“{query}”</span>
-          </p>
-          <ul className="space-y-3">
-            {notes.map((note) => (
-              <li key={note.id}>
-                <NoteCard
-                  note={note}
-                  isPdf={fileExtension(note.file_name) === "pdf"}
-                />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <div className="mt-7">
+        {query.length === 0 ? (
+          <EmptyState
+            icon={<Search />}
+            title="Start typing to search"
+            message="Enter at least two characters — try a subject name like “Mathematical” or a department like “Electrical”."
+          />
+        ) : query.length < 2 ? (
+          <EmptyState
+            icon={<Search />}
+            title="Keep typing"
+            message="Please enter at least two characters to search."
+          />
+        ) : notes.length === 0 ? (
+          <EmptyState
+            icon={<Search />}
+            title={`No results for “${query}”`}
+            message="Try a different spelling, a broader keyword, or browse the departments instead."
+          />
+        ) : (
+          <>
+            <p className="tabular mb-4 text-sm text-muted">
+              {notes.length} {notes.length === 1 ? "result" : "results"} for{" "}
+              <span className="font-semibold text-ink">“{query}”</span>
+            </p>
+            <ul className="space-y-3">
+              {notes.map((note) => (
+                <li key={note.id}>
+                  <NoteRow note={note} headingLevel={2} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -2,23 +2,22 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  Check,
-  Loader2,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { AlertCircle, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { createSubject, deleteSubject, updateSubject } from "@/app/admin/actions";
-import { Badge, Card, EmptyState } from "@/components/ui";
+import { Badge, Card } from "@/components/ui/surface";
+import { EmptyState } from "@/components/ui/states";
+import { Button } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/input";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { SEMESTERS } from "@/lib/constants";
 import type { Department, Subject } from "@/lib/types";
 
 /**
  * Subject manager: create, edit and delete subjects.
- * Subjects are grouped by department, with a filter for quick navigation.
+ *
+ * Subjects are grouped by department, with a chip filter for quick
+ * navigation. The create and edit forms share one form component so the
+ * fields and their validation can never drift apart.
  */
 export function SubjectManager({
   departments,
@@ -106,19 +105,89 @@ export function SubjectManager({
     });
   }
 
+  /** The shared create / edit form. */
+  const subjectForm = (idPrefix: string) => (
+    <form onSubmit={submit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="sm:col-span-3">
+          <Select
+            id={`${idPrefix}-dept`}
+            required
+            label="Department"
+            value={form.department_id}
+            onChange={(event) =>
+              setForm({ ...form, department_id: event.target.value })
+            }
+          >
+            <option value="">Select a department…</option>
+            {departments.map((department) => (
+              <option key={department.id} value={department.id}>
+                {department.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        <div className="sm:col-span-2">
+          <Input
+            id={`${idPrefix}-name`}
+            required
+            label="Subject name"
+            value={form.name}
+            onChange={(event) => setForm({ ...form, name: event.target.value })}
+            placeholder="e.g. Engineering Mathematics"
+          />
+        </div>
+
+        <Input
+          id={`${idPrefix}-code`}
+          label="Code (optional)"
+          value={form.code}
+          onChange={(event) => setForm({ ...form, code: event.target.value })}
+          placeholder="e.g. MATH101"
+        />
+
+        <Select
+          id={`${idPrefix}-sem`}
+          label="Semester"
+          value={String(form.semester)}
+          onChange={(event) =>
+            setForm({ ...form, semester: Number(event.target.value) })
+          }
+        >
+          {SEMESTERS.map((semester) => (
+            <option key={semester} value={semester}>
+              Semester {semester}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <div className="flex gap-2">
+        <Button type="submit" loading={pending}>
+          {editing ? "Save changes" : "Create subject"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={reset}>
+          <X aria-hidden="true" />
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-black">
-            Subjects
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            {subjects.length} subjects across {departments.length} departments.
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Subjects</h1>
+          <p className="tabular mt-1 text-sm text-muted">
+            {subjects.length} subject{subjects.length === 1 ? "" : "s"} across{" "}
+            {departments.length} departments.
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          className="w-full sm:w-auto"
           onClick={() => {
             setEditing(null);
             setCreating(true);
@@ -130,26 +199,28 @@ export function SubjectManager({
             });
             setError("");
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-blue/20 transition-colors hover:bg-brand-blue-dark"
         >
-          <Plus aria-hidden="true" className="h-4 w-4" />
+          <Plus aria-hidden="true" />
           New Subject
-        </button>
+        </Button>
       </div>
 
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
         >
-          <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : null}
 
       {success ? (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-          <Check aria-hidden="true" className="h-4 w-4" />
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-soft px-3.5 py-2.5 text-sm text-success"
+        >
+          <Check aria-hidden="true" className="size-4 shrink-0" />
           {success}
         </div>
       ) : null}
@@ -157,123 +228,21 @@ export function SubjectManager({
       {/* Create form */}
       {creating ? (
         <Card className="p-5">
-          <form onSubmit={submit} className="space-y-4">
-            <h2 className="font-semibold text-brand-black">New subject</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="sm:col-span-3">
-                <label
-                  htmlFor="subject-dept"
-                  className="mb-1.5 block text-sm font-medium text-brand-black"
-                >
-                  Department
-                </label>
-                <select
-                  id="subject-dept"
-                  required
-                  value={form.department_id}
-                  onChange={(event) =>
-                    setForm({ ...form, department_id: event.target.value })
-                  }
-                  className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-                >
-                  <option value="">Select a department…</option>
-                  {departments.map((department) => (
-                    <option key={department.id} value={department.id}>
-                      {department.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="subject-name"
-                  className="mb-1.5 block text-sm font-medium text-brand-black"
-                >
-                  Subject name
-                </label>
-                <input
-                  id="subject-name"
-                  required
-                  value={form.name}
-                  onChange={(event) =>
-                    setForm({ ...form, name: event.target.value })
-                  }
-                  placeholder="e.g. Engineering Mathematics"
-                  className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="subject-code"
-                  className="mb-1.5 block text-sm font-medium text-brand-black"
-                >
-                  Code (optional)
-                </label>
-                <input
-                  id="subject-code"
-                  value={form.code}
-                  onChange={(event) =>
-                    setForm({ ...form, code: event.target.value })
-                  }
-                  placeholder="e.g. MATH101"
-                  className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-                />
-              </div>
-              <div className="sm:col-span-3">
-                <label
-                  htmlFor="subject-semester"
-                  className="mb-1.5 block text-sm font-medium text-brand-black"
-                >
-                  Semester
-                </label>
-                <select
-                  id="subject-semester"
-                  value={form.semester}
-                  onChange={(event) =>
-                    setForm({ ...form, semester: Number(event.target.value) })
-                  }
-                  className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 sm:w-40"
-                >
-                  {SEMESTERS.map((semester) => (
-                    <option key={semester} value={semester}>
-                      Semester {semester}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={pending}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark disabled:opacity-60"
-              >
-                {pending ? (
-                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                ) : null}
-                Create subject
-              </button>
-              <button
-                type="button"
-                onClick={reset}
-                className="rounded-xl border border-border-soft px-4 py-2.5 text-sm font-semibold text-brand-black transition-colors hover:bg-surface"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+          <h2 className="mb-4 font-semibold text-ink">New subject</h2>
+          {subjectForm("subject-create")}
         </Card>
       ) : null}
 
       {/* Department filter */}
-      <div className="thin-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <button
           type="button"
           onClick={() => setFilterDepartment("all")}
-          className={`shrink-0 rounded-xl px-3.5 py-1.5 text-sm font-medium transition-colors ${
+          aria-pressed={filterDepartment === "all"}
+          className={`h-9 shrink-0 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
             filterDepartment === "all"
-              ? "bg-brand-blue text-white"
-              : "border border-border-soft bg-white text-brand-black/70 hover:border-brand-blue/40"
+              ? "bg-ink text-bg-raised"
+              : "border border-line bg-bg-raised text-muted hover:border-line-strong hover:text-ink"
           }`}
         >
           All
@@ -283,10 +252,11 @@ export function SubjectManager({
             key={department.id}
             type="button"
             onClick={() => setFilterDepartment(department.id)}
-            className={`shrink-0 rounded-xl px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            aria-pressed={filterDepartment === department.id}
+            className={`h-9 shrink-0 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
               filterDepartment === department.id
-                ? "bg-brand-blue text-white"
-                : "border border-border-soft bg-white text-brand-black/70 hover:border-brand-blue/40"
+                ? "bg-ink text-bg-raised"
+                : "border border-line bg-bg-raised text-muted hover:border-line-strong hover:text-ink"
             }`}
           >
             {department.name}
@@ -299,137 +269,57 @@ export function SubjectManager({
         <EmptyState
           title="No subjects yet"
           message="Add a subject so notes can be attached to it."
+          action={
+            <Button
+              type="button"
+              onClick={() => {
+                setCreating(true);
+                setEditing(null);
+                setForm({
+                  department_id:
+                    filterDepartment !== "all" ? filterDepartment : "",
+                  name: "",
+                  code: "",
+                  semester: 1,
+                });
+              }}
+            >
+              <Plus aria-hidden="true" />
+              New Subject
+            </Button>
+          }
         />
       ) : (
         <Card className="overflow-hidden">
-          <ul className="divide-y divide-border-soft">
+          <ul className="divide-y divide-line">
             {visibleSubjects.map((subject) => (
               <li key={subject.id} className="p-4">
                 {editing === subject.id ? (
-                  <form onSubmit={submit} className="space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-4">
-                      <div className="sm:col-span-2">
-                        <label
-                          htmlFor={`s-name-${subject.id}`}
-                          className="mb-1.5 block text-sm font-medium text-brand-black"
-                        >
-                          Name
-                        </label>
-                        <input
-                          id={`s-name-${subject.id}`}
-                          required
-                          value={form.name}
-                          onChange={(event) =>
-                            setForm({ ...form, name: event.target.value })
-                          }
-                          className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor={`s-code-${subject.id}`}
-                          className="mb-1.5 block text-sm font-medium text-brand-black"
-                        >
-                          Code
-                        </label>
-                        <input
-                          id={`s-code-${subject.id}`}
-                          value={form.code}
-                          onChange={(event) =>
-                            setForm({ ...form, code: event.target.value })
-                          }
-                          className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor={`s-sem-${subject.id}`}
-                          className="mb-1.5 block text-sm font-medium text-brand-black"
-                        >
-                          Semester
-                        </label>
-                        <select
-                          id={`s-sem-${subject.id}`}
-                          value={form.semester}
-                          onChange={(event) =>
-                            setForm({ ...form, semester: Number(event.target.value) })
-                          }
-                          className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-                        >
-                          {SEMESTERS.map((semester) => (
-                            <option key={semester} value={semester}>
-                              Sem {semester}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        htmlFor={`s-dept-${subject.id}`}
-                        className="mb-1.5 block text-sm font-medium text-brand-black"
-                      >
-                        Department
-                      </label>
-                      <select
-                        id={`s-dept-${subject.id}`}
-                        value={form.department_id}
-                        onChange={(event) =>
-                          setForm({ ...form, department_id: event.target.value })
-                        }
-                        className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 sm:w-72"
-                      >
-                        {departments.map((department) => (
-                          <option key={department.id} value={department.id}>
-                            {department.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="submit"
-                        disabled={pending}
-                        className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark disabled:opacity-60"
-                      >
-                        {pending ? (
-                          <Loader2
-                            aria-hidden="true"
-                            className="h-4 w-4 animate-spin"
-                          />
-                        ) : null}
-                        Save
-                      </button>
-                      <button
-                        type="button"
-                        onClick={reset}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-border-soft px-4 py-2.5 text-sm font-semibold text-brand-black transition-colors hover:bg-surface"
-                      >
-                        <X aria-hidden="true" className="h-4 w-4" />
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
+                  subjectForm(`subject-${subject.id}`)
                 ) : (
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium text-brand-black">{subject.name}</p>
+                        <p className="font-medium text-ink">{subject.name}</p>
                         {subject.code ? (
-                          <span className="rounded-md bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">
+                          <span className="rounded-md bg-bg-inset px-2 py-0.5 text-[11px] font-semibold text-muted">
                             {subject.code}
                           </span>
                         ) : null}
-                        <Badge tone="blue">Sem {subject.semester}</Badge>
+                        <Badge tone="accent">Sem {subject.semester}</Badge>
                       </div>
                       <p className="mt-0.5 text-xs text-muted">
-                        {departmentName.get(subject.department_id) ?? "—"}
+                        {departmentName.get(subject.department_id) ?? "—"} ·{" "}
+                        {noteCounts[subject.id] ?? 0} note
+                        {noteCounts[subject.id] === 1 ? "" : "s"}
                       </p>
                     </div>
 
                     <div className="flex shrink-0 gap-2">
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => {
                           setCreating(false);
                           setEditing(subject.id);
@@ -441,80 +331,61 @@ export function SubjectManager({
                           });
                           setError("");
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-border-soft px-3 py-2 text-xs font-semibold text-brand-black transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
                       >
-                        <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                        <Pencil aria-hidden="true" />
                         Edit
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Delete ${subject.name}`}
                         onClick={() => setConfirmDelete(subject)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-border-soft px-3 py-2 text-xs font-semibold text-brand-black transition-colors hover:border-red-200 hover:text-red-600"
                       >
-                        <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
+                        <Trash2 aria-hidden="true" />
+                      </Button>
                     </div>
                   </div>
                 )}
-
-                {confirmDelete?.id === subject.id ? (
-                  <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4">
-                    {(() => {
-                      const noteCount = noteCounts[subject.id] ?? 0;
-                      return (
-                        <>
-                    <p className="text-sm font-medium text-red-800">
-                      Delete “{subject.name}”?
-                    </p>
-                    <p className="mt-1 text-xs text-red-700">
-                      {noteCount > 0 ? (
-                        <>
-                          This subject still has {noteCount} note
-                          {noteCount === 1 ? "" : "s"}. Move or delete{" "}
-                          {noteCount === 1 ? "it" : "them"} first — deleting the
-                          subject is blocked while notes are attached.
-                        </>
-                      ) : (
-                        <>
-                          This subject has no notes, so deleting it is safe.
-                          This cannot be undone.
-                        </>
-                      )}
-                    </p>
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() => remove(subject)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {pending ? (
-                          <Loader2
-                            aria-hidden="true"
-                            className="h-3.5 w-3.5 animate-spin"
-                          />
-                        ) : null}
-                        Yes, delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDelete(null)}
-                        className="rounded-xl border border-border-soft bg-white px-3.5 py-2 text-xs font-semibold text-brand-black transition-colors hover:bg-surface"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                        </>
-                      );
-                    })()}
-                  </div>
-                ) : null}
               </li>
             ))}
           </ul>
         </Card>
       )}
+
+      {/* Delete confirmation */}
+      <Dialog
+        open={confirmDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDelete(null);
+        }}
+      >
+        <DialogContent
+          title="Delete this subject?"
+          description={
+            confirmDelete
+              ? (noteCounts[confirmDelete.id] ?? 0) > 0
+                ? `“${confirmDelete.name}” still has notes attached. Move or delete them first — deleting a subject with notes is blocked.`
+                : `“${confirmDelete.name}” has no notes, so deleting it is safe. This cannot be undone.`
+              : undefined
+          }
+        >
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <DialogClose asChild>
+              <Button variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button
+              variant="danger"
+              loading={pending}
+              onClick={() => {
+                if (confirmDelete) remove(confirmDelete);
+              }}
+            >
+              Delete subject
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

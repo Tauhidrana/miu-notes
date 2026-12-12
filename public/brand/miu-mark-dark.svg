@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 34 448 188" width="448" height="188" role="img" aria-label="MIU Notes logo mark">
+  <defs>
+    <linearGradient id="miu-arrow-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93c5fd"/>
+      <stop offset="0.5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="miu-dot-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+
+  <!--
+    Dark-mode variant of miu-mark.svg.
+
+    The artwork is identical — the same paths, the same stroke width, the same
+    gradients. The only change is the ink: the near-black stroke (#0b1220)
+    becomes white, because the mark sits on the dark surface. The blue stays
+    exactly as it is, which keeps the accent identical in both themes.
+  -->
+
+  <!-- MIU base mark (original proportions) -->
+  <g fill="none" stroke="#f8fafc" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 170 V60 L156 143 L204 100"/>
+    <path d="M247 102 V170"/>
+    <path d="M306 102 V137 A35 35 0 0 0 376 137 V102"/>
+  </g>
+
+  <!-- i dot -->
+  <circle cx="247" cy="60" r="13" fill="url(#miu-dot-dark)"/>
+
+  <!-- tapered arrow swoosh -->
+  <path d="M239 208 C340 212 415 190 462 143 L449 130 C405 168 335 196 239 208 Z" fill="url(#miu-arrow-dark)"/>
+  <polygon points="479,100 424,119 482,148" fill="#3b82f6" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+</svg>

@@ -1,29 +1,26 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { inter, hindSiliguri } from "@/lib/fonts";
 import { SITE } from "@/lib/constants";
+import { ThemeProvider, themeInitScript } from "@/components/theme-provider";
+import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import "./globals.css";
 
-/** Poppins matches the rounded sans-serif feel of the MIU logo. */
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
 /**
- * Root layout: font, metadata and the shared site chrome.
- * `metadataBase` is set so Open Graph / Twitter images resolve to absolute URLs.
+ * Root layout: fonts, metadata and the shared site chrome.
+ *
+ * `metadataBase` is set so Open Graph / Twitter images resolve to absolute
+ * URLs, which is required for link previews to work in chat apps.
  */
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://miu-notes.vercel.app",
   ),
   title: {
-    default: `${SITE.name} — ${SITE.tagline}`,
-    template: `%s | ${SITE.name} Notes`,
+    default: `${SITE.fullName} — ${SITE.tagline}`,
+    template: `%s | ${SITE.fullName}`,
   },
   description: SITE.description,
+  applicationName: SITE.fullName,
   keywords: [
     "MIU Notes",
     "Bangladesh diploma notes",
@@ -31,41 +28,83 @@ export const metadata: Metadata = {
     "engineering notes",
     "lecture notes Bangladesh",
     "semester notes",
+    "lab sheet",
+    "exam materials",
   ],
+  authors: [{ name: SITE.fullName }],
+  creator: SITE.fullName,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: `${SITE.name} — ${SITE.tagline}`,
-    description: SITE.description,
+    type: "website",
+    locale: "en_BD",
     url: "/",
     siteName: SITE.fullName,
+    title: `${SITE.fullName} — ${SITE.tagline}`,
+    description: SITE.description,
     images: [
       {
-        url: "/logo.png",
-        width: 1254,
-        height: 1254,
-        alt: `${SITE.name} logo`,
+        url: "/brand/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: `${SITE.fullName} — ${SITE.tagline}`,
       },
     ],
-    type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE.name} — ${SITE.tagline}`,
+    title: `${SITE.fullName} — ${SITE.tagline}`,
     description: SITE.description,
-    images: ["/logo.png"],
+    images: ["/brand/og-image.png"],
   },
   icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
+    icon: [
+      { url: "/brand/favicon.png", type: "image/png", sizes: "64x64" },
+      { url: "/brand/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/brand/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180" }],
   },
+  manifest: "/manifest.webmanifest",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+  ],
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${poppins.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-white text-brand-black">
-        {children}
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${hindSiliguri.variable} h-full`}
+    >
+      <head>
+        {/*
+          Applies the saved theme before the first paint, so a visitor who
+          prefers dark mode never sees a flash of the light theme.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-bg text-ink antialiased">
+        <ThemeProvider>
+          {children}
+          <ServiceWorkerRegistrar />
+        </ThemeProvider>
       </body>
     </html>
   );

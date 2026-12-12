@@ -7,12 +7,12 @@ import {
   Check,
   CloudUpload,
   FileText,
-  Loader2,
   RefreshCw,
   X,
 } from "lucide-react";
 import { createNote } from "@/app/admin/actions";
-import { Card } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import {
   FILE_ACCEPT_ATTR,
   MAX_FILE_SIZE_BYTES,
@@ -310,82 +310,76 @@ export function AddNoteForm({
   const busy = uploading;
 
   return (
-    <Card className="p-5 sm:p-6">
-      <form onSubmit={submit} className="space-y-5">
-        {error ? (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
-          >
-            <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-            <span className="flex-1">{error}</span>
-            {canRetry && file ? (
-              <button
-                type="button"
-                onClick={() => void runUpload()}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-red-700"
-              >
-                <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
-                Retry
-              </button>
-            ) : null}
-          </div>
-        ) : null}
+    <form onSubmit={submit} className="space-y-5">
+      {error ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+        >
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span className="flex-1">{error}</span>
+          {canRetry && file ? (
+            <button
+              type="button"
+              onClick={() => void runUpload()}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-danger px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:brightness-110"
+            >
+              <RefreshCw aria-hidden="true" className="size-3.5" />
+              Retry
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
-        {success ? (
-          <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-            <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{success}</span>
-          </div>
-        ) : null}
+      {success ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-success/20 bg-success-soft px-3.5 py-2.5 text-sm text-success"
+        >
+          <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>{success}</span>
+        </div>
+      ) : null}
 
-        {/* Title + description */}
-        <div>
-          <label
-            htmlFor="note-title"
-            className="mb-1.5 block text-sm font-medium text-brand-black"
-          >
-            Title <span className="text-red-500">*</span>
-          </label>
-          <input
+      {/* ------------------------------------------------- Section: details */}
+      <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
+        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
+          Note details
+        </legend>
+
+        <div className="mt-4 space-y-4">
+          <Input
             id="note-title"
             required
+            label="Title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="e.g. Engineering Mathematics — Lecture 03"
-            className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
           />
-        </div>
 
-        <div>
-          <label
-            htmlFor="note-description"
-            className="mb-1.5 block text-sm font-medium text-brand-black"
-          >
-            Description <span className="text-muted">(optional)</span>
-          </label>
-          <textarea
+          <Textarea
             id="note-description"
+            label="Description (optional)"
             rows={2}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Short summary of what this note covers"
-            className="w-full resize-y rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
           />
         </div>
+      </fieldset>
 
-        {/* Dependent dropdowns */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label
-              htmlFor="note-department"
-              className="mb-1.5 block text-sm font-medium text-brand-black"
-            >
-              Department <span className="text-red-500">*</span>
-            </label>
-            <select
+      {/* ------------------------------------------ Section: where it belongs */}
+      <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
+        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
+          Placement
+        </legend>
+
+        <div className="mt-4 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select
               id="note-department"
               required
+              label="Department"
               value={departmentId}
               onChange={(event) => {
                 setDepartmentId(event.target.value);
@@ -395,7 +389,6 @@ export function AddNoteForm({
                 setSubjectName("");
                 setSubjectCode("");
               }}
-              className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
             >
               <option value="">Select…</option>
               {departments.map((department) => (
@@ -403,19 +396,12 @@ export function AddNoteForm({
                   {department.name}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
 
-          <div>
-            <label
-              htmlFor="note-semester"
-              className="mb-1.5 block text-sm font-medium text-brand-black"
-            >
-              Semester <span className="text-red-500">*</span>
-            </label>
-            <select
+            <Select
               id="note-semester"
               required
+              label="Semester"
               value={semester}
               onChange={(event) => {
                 setSemester(event.target.value);
@@ -423,7 +409,6 @@ export function AddNoteForm({
                 setSubjectCode("");
               }}
               disabled={!departmentId}
-              className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
             >
               <option value="">Select…</option>
               {SEMESTERS.map((value) => (
@@ -431,80 +416,70 @@ export function AddNoteForm({
                   Semester {value}
                 </option>
               ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Free-text subject name with suggestions from existing subjects. */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="sm:col-span-2">
-            <label
-              htmlFor="note-subject"
-              className="mb-1.5 block text-sm font-medium text-brand-black"
-            >
-              Subject name <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="note-subject"
-              required
-              value={subjectName}
-              onChange={(event) => setSubjectName(event.target.value)}
-              placeholder="e.g. Engineering Mathematics"
-              disabled={!departmentId || !semester}
-              autoComplete="off"
-              className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
-            />
-            <p className="mt-1.5 text-xs text-muted">
-              Type the subject name. If it already exists in this department
-              and semester it is reused; otherwise it is created automatically.
-            </p>
-
-            {matchingSuggestions.length > 0 ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {matchingSuggestions.map((subject) => (
-                  <button
-                    key={subject.id}
-                    type="button"
-                    onClick={() => {
-                      setSubjectName(subject.name);
-                      setSubjectCode(subject.code ?? "");
-                    }}
-                    className="rounded-lg border border-border-soft bg-surface px-2.5 py-1 text-xs font-medium text-brand-black/80 transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
-                  >
-                    {subject.name}
-                    {subject.code ? ` · ${subject.code}` : ""}
-                  </button>
-                ))}
-              </div>
-            ) : null}
+            </Select>
           </div>
 
-          <div>
-            <label
-              htmlFor="note-subject-code"
-              className="mb-1.5 block text-sm font-medium text-brand-black"
-            >
-              Subject code <span className="text-muted">(optional)</span>
-            </label>
-            <input
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <Input
+                id="note-subject"
+                required
+                label="Subject name"
+                value={subjectName}
+                onChange={(event) => setSubjectName(event.target.value)}
+                placeholder="e.g. Engineering Mathematics"
+                disabled={!departmentId || !semester}
+                autoComplete="off"
+                hint={
+                  loadingSuggestions
+                    ? "Loading existing subjects…"
+                    : "If the subject already exists in this department and semester it is reused; otherwise it is created automatically."
+                }
+              />
+
+              {matchingSuggestions.length > 0 ? (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {matchingSuggestions.map((subject) => (
+                    <button
+                      key={subject.id}
+                      type="button"
+                      onClick={() => {
+                        setSubjectName(subject.name);
+                        setSubjectCode(subject.code ?? "");
+                      }}
+                      className="rounded-lg border border-line bg-bg-inset px-2.5 py-1 text-xs font-medium text-ink/80 transition-colors hover:border-accent/40 hover:text-accent"
+                    >
+                      {subject.name}
+                      {subject.code ? ` · ${subject.code}` : ""}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <Input
               id="note-subject-code"
+              label="Subject code (optional)"
               value={subjectCode}
               onChange={(event) => setSubjectCode(event.target.value)}
               placeholder="e.g. MATH101"
               disabled={!departmentId || !semester}
-              className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
             />
           </div>
         </div>
+      </fieldset>
 
-        {/* Drag and drop file upload */}
-        <div>
-          <label
-            htmlFor="note-file"
-            className="mb-1.5 block text-sm font-medium text-brand-black"
-          >
-            File <span className="text-red-500">*</span>
+      {/* --------------------------------------------------- Section: the file */}
+      <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
+        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
+          File
+        </legend>
+
+        <div className="mt-4">
+          <label htmlFor="note-file" className="block text-[13px] font-medium text-ink">
+            Upload <span className="text-danger">*</span>
           </label>
+
           <input
             ref={fileInputRef}
             id="note-file"
@@ -537,21 +512,21 @@ export function AddNoteForm({
                 if (!busy) fileInputRef.current?.click();
               }
             }}
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-8 text-center transition-colors ${
+            className={`mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
               dragging
-                ? "border-brand-blue bg-brand-blue-soft"
-                : "border-border-soft bg-surface/60 hover:border-brand-blue/50"
+                ? "border-accent bg-accent-soft"
+                : "border-line bg-bg-subtle hover:border-accent/50"
             }`}
           >
             {file ? (
               <>
                 <span
                   aria-hidden="true"
-                  className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-blue shadow-sm"
+                  className="mb-2 flex size-11 items-center justify-center rounded-xl bg-bg-raised text-accent shadow-xs"
                 >
-                  <FileText className="h-5 w-5" />
+                  <FileText className="size-5" strokeWidth={1.75} />
                 </span>
-                <p className="max-w-full truncate text-sm font-medium text-brand-black">
+                <p className="max-w-full truncate text-sm font-medium text-ink">
                   {file.name}
                 </p>
                 <p className="mt-0.5 text-xs text-muted">
@@ -562,15 +537,16 @@ export function AddNoteForm({
               <>
                 <span
                   aria-hidden="true"
-                  className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-blue shadow-sm"
+                  className="mb-2 flex size-11 items-center justify-center rounded-xl bg-bg-raised text-accent shadow-xs"
                 >
-                  <CloudUpload className="h-5 w-5" />
+                  <CloudUpload className="size-5" strokeWidth={1.75} />
                 </span>
-                <p className="text-sm font-medium text-brand-black">
+                <p className="text-sm font-medium text-ink">
                   Drag &amp; drop a file here, or click to browse
                 </p>
                 <p className="mt-0.5 text-xs text-muted">
-                  PDF, DOCX, PPTX, PNG or JPG · up to 50 MB
+                  PDF, DOCX, PPTX, PNG or JPG · up to{" "}
+                  {formatBytes(MAX_FILE_SIZE_BYTES)}
                 </p>
               </>
             )}
@@ -578,12 +554,12 @@ export function AddNoteForm({
 
           {/* Upload progress */}
           {uploading && progress ? (
-            <div className="mt-3 rounded-xl border border-border-soft bg-surface/60 p-3">
+            <div className="mt-3 rounded-xl border border-line bg-bg-subtle p-3">
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="font-medium text-brand-black">
+                <span className="font-medium text-ink">
                   Uploading… {progress.percent}%
                 </span>
-                <span className="text-muted">
+                <span className="tabular text-muted">
                   {formatBytes(progress.loaded)} / {formatBytes(progress.total)}
                 </span>
               </div>
@@ -592,19 +568,19 @@ export function AddNoteForm({
                 aria-valuenow={progress.percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="mt-2 h-2 overflow-hidden rounded-full bg-border-soft"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-line"
               >
                 <div
-                  className="h-full rounded-full bg-brand-blue transition-[width] duration-200"
+                  className="h-full rounded-full bg-accent transition-[width] duration-200"
                   style={{ width: `${Math.max(2, progress.percent)}%` }}
                 />
               </div>
               <button
                 type="button"
                 onClick={cancelUpload}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-red-600"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-danger"
               >
-                <X aria-hidden="true" className="h-3.5 w-3.5" />
+                <X aria-hidden="true" className="size-3.5" />
                 Cancel upload
               </button>
             </div>
@@ -619,71 +595,57 @@ export function AddNoteForm({
                 setCanRetry(false);
                 if (fileInputRef.current) fileInputRef.current.value = "";
               }}
-              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-red-600"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-danger"
             >
-              <X aria-hidden="true" className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="size-3.5" />
               Remove file
             </button>
           ) : null}
         </div>
+      </fieldset>
 
-        {/* Tags + publish toggle */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="note-tags"
-              className="mb-1.5 block text-sm font-medium text-brand-black"
-            >
-              Tags <span className="text-muted">(comma separated)</span>
-            </label>
+      {/* ----------------------------------------------- Section: visibility */}
+      <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
+        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
+          Visibility
+        </legend>
+
+        <div className="mt-4 space-y-4">
+          <Input
+            id="note-tags"
+            label="Tags (comma separated)"
+            value={tags}
+            onChange={(event) => setTags(event.target.value)}
+            placeholder="e.g. important, midterm"
+          />
+
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-bg-subtle px-3.5 py-3">
             <input
-              id="note-tags"
-              value={tags}
-              onChange={(event) => setTags(event.target.value)}
-              placeholder="e.g. important, midterm"
-              className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
+              type="checkbox"
+              checked={isPublished}
+              onChange={(event) => setIsPublished(event.target.checked)}
+              className="size-4 shrink-0 rounded border-line accent-[var(--accent)]"
             />
-          </div>
-
-          <div className="flex items-end">
-            <label className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-border-soft bg-white px-3.5 py-2.5">
-              <input
-                type="checkbox"
-                checked={isPublished}
-                onChange={(event) => setIsPublished(event.target.checked)}
-                className="h-4 w-4 shrink-0 rounded border-border-soft text-brand-blue focus:ring-brand-blue/30"
-              />
-              <span className="text-sm font-medium text-brand-black">
-                Publish immediately
-              </span>
-              <span className="ml-auto text-xs text-muted">
-                {isPublished ? "Visible to students" : "Saved as draft"}
-              </span>
-            </label>
-          </div>
+            <span className="text-sm font-medium text-ink">
+              Publish immediately
+            </span>
+            <span className="ml-auto text-xs text-muted">
+              {isPublished ? "Visible to students" : "Saved as draft"}
+            </span>
+          </label>
         </div>
+      </fieldset>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-border-soft pt-5">
-          <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-blue/20 transition-colors hover:bg-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {busy ? (
-              <>
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                Uploading…
-              </>
-            ) : (
-              "Add Note"
-            )}
-          </button>
-          <p className="text-xs text-muted">
-            The department, semester and subject stay selected after upload so
-            you can add many notes in a row.
-          </p>
-        </div>
-      </form>
-    </Card>
+      {/* ------------------------------------------------------- Submit row */}
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <Button type="submit" loading={busy} size="lg">
+          {busy ? "Uploading…" : "Add Note"}
+        </Button>
+        <p className="text-xs text-muted">
+          The department, semester and subject stay selected after upload so
+          you can add many notes in a row.
+        </p>
+      </div>
+    </form>
   );
 }

@@ -2,12 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
-import { Download, Eye, Calendar, FileText, Tag } from "lucide-react";
-import { Breadcrumb } from "@/components/breadcrumb";
+import {
+  Calendar,
+  Download,
+  Eye,
+  FileText,
+  Image as ImageIcon,
+  Tag,
+} from "lucide-react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { PdfViewer } from "@/components/pdf-viewer";
 import { ViewCounter } from "@/components/view-counter";
 import { DownloadCounter } from "@/components/download-counter";
-import { Badge } from "@/components/ui";
+import { Badge } from "@/components/ui/surface";
 import { getNoteById } from "@/lib/data";
 import { downloadUrl, inlineFileUrl } from "@/lib/storage-url";
 import {
@@ -50,7 +57,9 @@ export default async function NotePage({ params }: PageProps) {
 
   const extension = fileExtension(note.file_name);
   const isPdf = extension === "pdf";
-  const typeLabel = FILE_TYPE_LABEL[extension] ?? "FILE";
+  const isImage = extension === "png" || extension === "jpg" || extension === "jpeg" || extension === "webp";
+  const typeLabel = FILE_TYPE_LABEL[extension] ?? extension.toUpperCase() ?? "FILE";
+
   // The file is served straight from the Supabase Storage CDN rather than
   // through this app. Proxied through a Vercel function the bytes would be
   // capped at ~4.5 MB and the download would fail for a large lecture PDF.
@@ -61,7 +70,7 @@ export default async function NotePage({ params }: PageProps) {
   const subject = note.subject;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       <ViewCounter noteId={note.id} />
 
       <Breadcrumb
@@ -87,18 +96,18 @@ export default async function NotePage({ params }: PageProps) {
         ]}
       />
 
-      <header className="mb-6">
+      <header className="mt-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Badge tone="blue">{typeLabel}</Badge>
+          <Badge tone="accent">{typeLabel}</Badge>
           {subject ? (
-            <span className="text-xs text-muted">
+            <span className="text-xs font-medium text-muted">
               Semester {subject.semester}
               {subject.code ? ` · ${subject.code}` : ""}
             </span>
           ) : null}
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-brand-black sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           {note.title}
         </h1>
 
@@ -108,28 +117,32 @@ export default async function NotePage({ params }: PageProps) {
           </p>
         ) : null}
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Download aria-hidden="true" className="h-3.5 w-3.5" />
-            {formatCount(note.download_count)} downloads
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Eye aria-hidden="true" className="h-3.5 w-3.5" />
-            {formatCount(note.view_count)} views
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar aria-hidden="true" className="h-3.5 w-3.5" />
-            {formatDate(note.created_at)}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <FileText aria-hidden="true" className="h-3.5 w-3.5" />
-            {formatBytes(note.file_size)}
-          </span>
-        </div>
+        <dl className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
+          <div className="inline-flex items-center gap-1.5">
+            <Download aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+            <dt className="sr-only">Downloads</dt>
+            <dd className="tabular">{formatCount(note.download_count)} downloads</dd>
+          </div>
+          <div className="inline-flex items-center gap-1.5">
+            <Eye aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+            <dt className="sr-only">Views</dt>
+            <dd className="tabular">{formatCount(note.view_count)} views</dd>
+          </div>
+          <div className="inline-flex items-center gap-1.5">
+            <Calendar aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+            <dt className="sr-only">Published</dt>
+            <dd className="tabular">{formatDate(note.created_at)}</dd>
+          </div>
+          <div className="inline-flex items-center gap-1.5">
+            <FileText aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+            <dt className="sr-only">File size</dt>
+            <dd className="tabular">{formatBytes(note.file_size)}</dd>
+          </div>
+        </dl>
 
         {note.tags && note.tags.length > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <Tag aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
+            <Tag aria-hidden="true" className="size-3.5 text-muted" strokeWidth={1.75} />
             {note.tags.map((tag) => (
               <Badge key={tag}>{tag}</Badge>
             ))}
@@ -139,31 +152,42 @@ export default async function NotePage({ params }: PageProps) {
 
       {/* Viewer / download panel */}
       {isPdf ? (
-        <PdfViewer url={fileUrl} downloadHref={fileDownloadUrl} fileName={note.file_name} />
+        <div className="mt-6">
+          <PdfViewer
+            url={fileUrl}
+            downloadHref={fileDownloadUrl}
+            fileName={note.file_name}
+          />
+        </div>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed border-border-soft bg-surface/60 px-6 py-16 text-center">
-          <span aria-hidden="true" className="text-5xl">
-            {extension === "png" || extension === "jpg" || extension === "jpeg"
-              ? "🖼️"
-              : "📄"}
+        <div className="mt-6 flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-line bg-bg-subtle px-6 py-16 text-center">
+          <span
+            aria-hidden="true"
+            className="flex size-14 items-center justify-center rounded-xl bg-bg-raised text-muted shadow-xs"
+          >
+            {isImage ? (
+              <ImageIcon className="size-7" strokeWidth={1.75} />
+            ) : (
+              <FileText className="size-7" strokeWidth={1.75} />
+            )}
           </span>
           <div>
-            <p className="font-semibold text-brand-black">
+            <p className="font-semibold text-ink">
               Preview for {typeLabel} files is not available in the browser
             </p>
-            <p className="mt-1 max-w-sm text-sm text-muted">
-              {extension === "png" || extension === "jpg" || extension === "jpeg"
+            <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">
+              {isImage
                 ? "Open the image in a new tab to view it full size."
                 : "Download the file and open it in the app you normally use."}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            {extension === "png" || extension === "jpg" || extension === "jpeg" ? (
+            {isImage ? (
               <a
                 href={fileUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-xl border border-border-soft bg-white px-4 py-2.5 text-sm font-semibold text-brand-black transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
+                className="inline-flex h-11 items-center rounded-xl border border-line bg-bg-raised px-4 text-sm font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent"
               >
                 Open image
               </a>
@@ -171,9 +195,9 @@ export default async function NotePage({ params }: PageProps) {
             <DownloadCounter noteId={note.id}>
               <a
                 href={fileDownloadUrl}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
               >
-                <Download aria-hidden="true" className="h-4 w-4" />
+                <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 Download file
               </a>
             </DownloadCounter>
@@ -181,20 +205,20 @@ export default async function NotePage({ params }: PageProps) {
         </div>
       )}
 
-      {/* Sticky download bar on mobile */}
-      <div className="sticky bottom-4 mt-6 flex items-center justify-between gap-3 rounded-2xl border border-border-soft bg-white/95 p-3 shadow-lg shadow-black/10 backdrop-blur sm:hidden">
+      {/* Sticky download bar — kept within thumb reach on a phone. */}
+      <div className="sticky bottom-[calc(var(--tabbar-height)+0.75rem)] z-30 mt-6 flex items-center justify-between gap-3 rounded-xl border border-line bg-bg-raised/95 p-3 shadow-lg backdrop-blur sm:hidden">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-brand-black">
+          <p className="truncate text-sm font-semibold text-ink">
             {note.file_name}
           </p>
-          <p className="text-xs text-muted">{formatBytes(note.file_size)}</p>
+          <p className="tabular text-xs text-muted">{formatBytes(note.file_size)}</p>
         </div>
         <DownloadCounter noteId={note.id}>
           <a
             href={fileDownloadUrl}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           >
-            <Download aria-hidden="true" className="h-4 w-4" />
+            <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
             Download
           </a>
         </DownloadCounter>
@@ -204,9 +228,9 @@ export default async function NotePage({ params }: PageProps) {
         <DownloadCounter noteId={note.id}>
           <a
             href={fileDownloadUrl}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+            className="inline-flex h-12 items-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           >
-            <Download aria-hidden="true" className="h-4 w-4" />
+            <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
             Download {typeLabel}
           </a>
         </DownloadCounter>
@@ -217,7 +241,7 @@ export default async function NotePage({ params }: PageProps) {
           Looking for more? Browse other subjects in{" "}
           <Link
             href={`/departments/${department.slug}?semester=${subject.semester}`}
-            className="font-semibold text-brand-blue hover:text-brand-blue-dark"
+            className="font-semibold text-accent transition-colors hover:text-accent-hover"
           >
             {department.name} — Semester {subject.semester}
           </Link>

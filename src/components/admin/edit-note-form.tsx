@@ -7,7 +7,6 @@ import {
   Check,
   CloudUpload,
   FileText,
-  Loader2,
   RefreshCw,
   Save,
   X,
@@ -17,7 +16,9 @@ import {
   setNotePublished,
   updateNote,
 } from "@/app/admin/actions";
-import { Card } from "@/components/ui";
+import { Card } from "@/components/ui/surface";
+import { Button } from "@/components/ui/button";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import {
   FILE_ACCEPT_ATTR,
   MAX_FILE_SIZE_BYTES,
@@ -264,17 +265,17 @@ export function EditNoteForm({
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
         >
-          <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span className="flex-1">{error}</span>
           {canRetry && file ? (
             <button
               type="button"
               onClick={() => void uploadReplacement()}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-red-700"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-danger px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:brightness-110"
             >
-              <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
+              <RefreshCw aria-hidden="true" className="size-3.5" />
               Retry
             </button>
           ) : null}
@@ -282,64 +283,58 @@ export function EditNoteForm({
       ) : null}
 
       {success ? (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-          <Check aria-hidden="true" className="h-4 w-4" />
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-soft px-3.5 py-2.5 text-sm text-success"
+        >
+          <Check aria-hidden="true" className="size-4 shrink-0" />
           {success}
         </div>
       ) : null}
 
+      {/* --------------------------------------------------------- Metadata */}
       <Card className="p-5 sm:p-6">
         <form onSubmit={saveMetadata} className="space-y-5">
-          <div>
-            <label
-              htmlFor="edit-title"
-              className="mb-1.5 block text-sm font-medium text-brand-black"
-            >
-              Title <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="edit-title"
-              required
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-            />
-          </div>
+          <fieldset>
+            <legend className="mb-4 text-[13px] font-bold uppercase tracking-wide text-muted">
+              Note details
+            </legend>
 
-          <div>
-            <label
-              htmlFor="edit-description"
-              className="mb-1.5 block text-sm font-medium text-brand-black"
-            >
-              Description
-            </label>
-            <textarea
-              id="edit-description"
-              rows={2}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              className="w-full resize-y rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-            />
-          </div>
+            <div className="space-y-4">
+              <Input
+                id="edit-title"
+                required
+                label="Title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+              />
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label
-                htmlFor="edit-department"
-                className="mb-1.5 block text-sm font-medium text-brand-black"
-              >
-                Department
-              </label>
-              <select
+              <Textarea
+                id="edit-description"
+                label="Description"
+                rows={2}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-4 text-[13px] font-bold uppercase tracking-wide text-muted">
+              Placement
+            </legend>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Select
                 id="edit-department"
                 required
+                label="Department"
                 value={departmentId}
                 onChange={(event) => {
                   setDepartmentId(event.target.value);
                   setSubjectName("");
                   setSubjectCode("");
                 }}
-                className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
               >
                 <option value="">Select…</option>
                 {departments.map((department) => (
@@ -347,26 +342,18 @@ export function EditNoteForm({
                     {department.name}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
 
-            <div>
-              <label
-                htmlFor="edit-semester"
-                className="mb-1.5 block text-sm font-medium text-brand-black"
-              >
-                Semester
-              </label>
-              <select
+              <Select
                 id="edit-semester"
                 required
+                label="Semester"
                 value={semester}
                 onChange={(event) => {
                   setSemester(event.target.value);
                   setSubjectName("");
                   setSubjectCode("");
                 }}
-                className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
               >
                 <option value="">Select…</option>
                 {SEMESTERS.map((value) => (
@@ -374,120 +361,90 @@ export function EditNoteForm({
                     Semester {value}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
 
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="edit-subject"
-                className="mb-1.5 block text-sm font-medium text-brand-black"
-              >
-                Subject name
-              </label>
-              <input
-                id="edit-subject"
-                required
-                value={subjectName}
-                onChange={(event) => setSubjectName(event.target.value)}
-                placeholder="e.g. Engineering Mathematics"
-                autoComplete="off"
-                className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-              />
-              <p className="mt-1.5 text-xs text-muted">
-                Typing an existing subject name (in any case) reuses it; a new
-                name creates the subject.
-              </p>
-
-              {matchingSuggestions.length > 0 ? (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {matchingSuggestions.map((subject) => (
-                    <button
-                      key={subject.id}
-                      type="button"
-                      onClick={() => {
-                        setSubjectName(subject.name);
-                        setSubjectCode(subject.code ?? "");
-                      }}
-                      className="rounded-lg border border-border-soft bg-surface px-2.5 py-1 text-xs font-medium text-brand-black/80 transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
-                    >
-                      {subject.name}
-                      {subject.code ? ` · ${subject.code}` : ""}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-
-            <div>
-              <label
-                htmlFor="edit-subject-code"
-                className="mb-1.5 block text-sm font-medium text-brand-black"
-              >
-                Subject code
-              </label>
-              <input
+              <Input
                 id="edit-subject-code"
+                label="Subject code"
                 value={subjectCode}
                 onChange={(event) => setSubjectCode(event.target.value)}
                 placeholder="e.g. MATH101"
-                className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
               />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="edit-tags"
-                className="mb-1.5 block text-sm font-medium text-brand-black"
-              >
-                Tags <span className="text-muted">(comma separated)</span>
-              </label>
-              <input
+              <div className="sm:col-span-3">
+                <Input
+                  id="edit-subject"
+                  required
+                  label="Subject name"
+                  value={subjectName}
+                  onChange={(event) => setSubjectName(event.target.value)}
+                  placeholder="e.g. Engineering Mathematics"
+                  autoComplete="off"
+                  hint="Typing an existing subject name (in any case) reuses it; a new name creates the subject."
+                />
+
+                {matchingSuggestions.length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {matchingSuggestions.map((subject) => (
+                      <button
+                        key={subject.id}
+                        type="button"
+                        onClick={() => {
+                          setSubjectName(subject.name);
+                          setSubjectCode(subject.code ?? "");
+                        }}
+                        className="rounded-lg border border-line bg-bg-inset px-2.5 py-1 text-xs font-medium text-ink/80 transition-colors hover:border-accent/40 hover:text-accent"
+                      >
+                        {subject.name}
+                        {subject.code ? ` · ${subject.code}` : ""}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-4 text-[13px] font-bold uppercase tracking-wide text-muted">
+              Visibility
+            </legend>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
                 id="edit-tags"
+                label="Tags (comma separated)"
                 value={tags}
                 onChange={(event) => setTags(event.target.value)}
-                className="w-full rounded-xl border border-border-soft px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
               />
-            </div>
 
-            <div className="flex items-end">
-              <button
-                type="button"
-                onClick={togglePublish}
-                disabled={pending}
-                className={`w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60 ${
-                  isPublished
-                    ? "border border-border-soft bg-white text-amber-700 hover:border-amber-300"
-                    : "bg-brand-blue text-white hover:bg-brand-blue-dark"
-                }`}
-              >
-                {isPublished ? "Unpublish note" : "Publish note"}
-              </button>
+              <div className="flex items-end">
+                <Button
+                  type="button"
+                  variant={isPublished ? "secondary" : "primary"}
+                  className="w-full"
+                  disabled={pending}
+                  onClick={togglePublish}
+                >
+                  {isPublished ? "Unpublish note" : "Publish note"}
+                </Button>
+              </div>
             </div>
-          </div>
+          </fieldset>
 
-          <div className="border-t border-border-soft pt-5">
-            <button
-              type="submit"
-              disabled={pending}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-blue/20 transition-colors hover:bg-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {pending ? (
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save aria-hidden="true" className="h-4 w-4" />
-              )}
-              Save changes
-            </button>
+          <div className="border-t border-line pt-5">
+            <Button type="submit" loading={pending}>
+              <Save aria-hidden="true" />
+              {pending ? "Saving…" : "Save changes"}
+            </Button>
           </div>
         </form>
       </Card>
 
-      {/* File replacement */}
+      {/* ------------------------------------------------- File replacement */}
       <Card className="p-5 sm:p-6">
-        <h2 className="font-semibold text-brand-black">Replace file</h2>
-        <p className="mt-1 text-sm text-muted">
+        <h2 className="font-semibold text-ink">Replace file</h2>
+        <p className="tabular mt-1 text-sm text-muted">
           Current file: {note.file_name} ({formatBytes(note.file_size)})
         </p>
 
@@ -510,28 +467,23 @@ export function EditNoteForm({
             setProgress(null);
             setFile(candidate);
           }}
-          className="mt-4 block w-full text-sm text-muted file:mr-3 file:rounded-xl file:border-0 file:bg-brand-blue-soft file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue/15"
+          className="mt-4 block w-full text-sm text-muted file:mr-3 file:rounded-xl file:border-0 file:bg-accent-soft file:px-4 file:py-2 file:text-sm file:font-semibold file:text-accent hover:file:bg-accent-soft-strong"
         />
 
         {file ? (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm text-brand-black">
-              <FileText aria-hidden="true" className="h-4 w-4 text-brand-blue" />
+            <span className="inline-flex items-center gap-2 rounded-xl bg-bg-inset px-3 py-2 text-sm text-ink">
+              <FileText aria-hidden="true" className="size-4 text-accent" strokeWidth={1.75} />
               {file.name} · {formatBytes(file.size)}
             </span>
-            <button
+            <Button
               type="button"
               onClick={() => void uploadReplacement()}
               disabled={uploading}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark disabled:opacity-60"
             >
-              {uploading ? (
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-              ) : (
-                <CloudUpload aria-hidden="true" className="h-4 w-4" />
-              )}
+              <CloudUpload aria-hidden="true" />
               Upload replacement
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => {
@@ -541,9 +493,9 @@ export function EditNoteForm({
                 setCanRetry(false);
                 if (fileInputRef.current) fileInputRef.current.value = "";
               }}
-              className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-red-600"
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-danger"
             >
-              <X aria-hidden="true" className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
               Cancel
             </button>
           </div>
@@ -551,12 +503,12 @@ export function EditNoteForm({
 
         {/* Upload progress */}
         {uploading && progress ? (
-          <div className="mt-3 rounded-xl border border-border-soft bg-surface/60 p-3">
+          <div className="mt-3 rounded-xl border border-line bg-bg-subtle p-3">
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="font-medium text-brand-black">
+              <span className="font-medium text-ink">
                 Uploading… {progress.percent}%
               </span>
-              <span className="text-muted">
+              <span className="tabular text-muted">
                 {formatBytes(progress.loaded)} / {formatBytes(progress.total)}
               </span>
             </div>
@@ -565,23 +517,28 @@ export function EditNoteForm({
               aria-valuenow={progress.percent}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="mt-2 h-2 overflow-hidden rounded-full bg-border-soft"
+              className="mt-2 h-2 overflow-hidden rounded-full bg-line"
             >
               <div
-                className="h-full rounded-full bg-brand-blue transition-[width] duration-200"
+                className="h-full rounded-full bg-accent transition-[width] duration-200"
                 style={{ width: `${Math.max(2, progress.percent)}%` }}
               />
             </div>
             <button
               type="button"
               onClick={cancelUpload}
-              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-red-600"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-danger"
             >
-              <X aria-hidden="true" className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
               Cancel upload
             </button>
           </div>
         ) : null}
+
+        <p className="mt-3 text-xs text-muted">
+          The replacement is limited to {formatBytes(MAX_FILE_SIZE_BYTES)}. The
+          previous file is removed once the new one is in place.
+        </p>
       </Card>
     </div>
   );

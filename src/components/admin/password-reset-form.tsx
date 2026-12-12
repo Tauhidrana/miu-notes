@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { createClientBrowser } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 /**
  * Password reset screen.
@@ -84,8 +86,11 @@ export function PasswordResetForm() {
 
   if (state === "checking") {
     return (
-      <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted">
-        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+      <div
+        role="status"
+        className="flex items-center justify-center gap-2 py-8 text-sm text-muted"
+      >
+        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
         Checking your reset link…
       </div>
     );
@@ -95,9 +100,9 @@ export function PasswordResetForm() {
     return (
       <div
         role="status"
-        className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
+        className="flex items-start gap-2 rounded-xl border border-success/20 bg-success-soft px-3.5 py-2.5 text-sm text-success"
       >
-        <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+        <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span>{message}</span>
       </div>
     );
@@ -108,73 +113,53 @@ export function PasswordResetForm() {
       {state === "error" ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
         >
-          <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{message}</span>
         </div>
       ) : null}
 
-      <div>
-        <label
-          htmlFor="new-password"
-          className="mb-1.5 block text-sm font-medium text-brand-black"
-        >
-          New password
-        </label>
-        <input
-          id="new-password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          placeholder="At least 8 characters"
-          className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-        />
-      </div>
+      <Input
+        id="new-password"
+        type="password"
+        required
+        minLength={8}
+        autoComplete="new-password"
+        label="New password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        placeholder="At least 8 characters"
+        hint="Use at least 8 characters."
+      />
 
-      <div>
-        <label
-          htmlFor="confirm-password"
-          className="mb-1.5 block text-sm font-medium text-brand-black"
-        >
-          Confirm new password
-        </label>
-        <input
-          id="confirm-password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          value={confirm}
-          onChange={(event) => setConfirm(event.target.value)}
-          placeholder="Type it again"
-          className="w-full rounded-xl border border-border-soft bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/10"
-        />
-      </div>
+      <Input
+        id="confirm-password"
+        type="password"
+        required
+        minLength={8}
+        autoComplete="new-password"
+        label="Confirm new password"
+        value={confirm}
+        onChange={(event) => setConfirm(event.target.value)}
+        placeholder="Type it again"
+        error={confirm && password !== confirm ? "The two passwords do not match." : undefined}
+      />
 
       {message && state !== "error" ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-[13px] font-medium text-danger">
           {message}
         </p>
       ) : null}
 
-      <button
+      <Button
         type="submit"
-        disabled={pending || state === "error"}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
+        loading={pending}
+        disabled={state === "error"}
+        className="w-full"
       >
-        {pending ? (
-          <>
-            <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-            Saving…
-          </>
-        ) : (
-          "Set new password"
-        )}
-      </button>
+        {pending ? "Saving…" : "Set new password"}
+      </Button>
     </form>
   );
 }

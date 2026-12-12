@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" role="img" aria-label="MIU Notes logo">
+  <defs>
+    <linearGradient id="miu-h-arrow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93c5fd"/>
+      <stop offset="0.5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="miu-h-dot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+
+  <!--
+    The horizontal header lockup.
+
+    The MIU mark and the arrow swoosh are copied across unchanged from
+    miu-notes-logo-v3.svg — the same paths, the same stroke width, the same
+    gradients, the same colours. Nothing is redrawn, recoloured or stretched.
+
+    Only the layout differs: the artwork is cropped to the mark and the
+    "NOTES" wordmark is placed to its right instead of underneath. The
+    original lockup stacks the wordmark below the mark, which makes the
+    wordmark roughly six pixels tall in a 36-pixel header — too small to
+    read. Setting the two side by side keeps every element at a legible
+    size without touching the artwork itself.
+
+    The mark occupies x 46–494 and y 34–222 in the source coordinates. The
+    wordmark starts at x 540, which leaves a 46-unit gap after the arrow
+    tip at x 482 — clear of the artwork at every size.
+  -->
+
+  <!-- MIU base mark (original proportions) -->
+  <g fill="none" stroke="#0b1220" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 170 V60 L156 143 L204 100"/>
+    <path d="M247 102 V170"/>
+    <path d="M306 102 V137 A35 35 0 0 0 376 137 V102"/>
+  </g>
+
+  <!-- i dot -->
+  <circle cx="247" cy="60" r="13" fill="url(#miu-h-dot)"/>
+
+  <!-- tapered arrow swoosh -->
+  <path d="M239 208 C340 212 415 190 462 143 L449 130 C405 168 335 196 239 208 Z" fill="url(#miu-h-arrow)"/>
+  <polygon points="479,100 424,119 482,148" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- NOTES wordmark, set beside the mark -->
+  <text x="540" y="128" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="50" font-weight="600" letter-spacing="10" fill="#0b1220">NOTES</text>
+</svg>

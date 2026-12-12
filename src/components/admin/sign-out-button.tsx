@@ -4,7 +4,12 @@ import { useTransition } from "react";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/admin/actions";
 
-/** Sign-out control shown in the admin header. */
+/**
+ * Sign-out control shown in the admin header.
+ *
+ * The label is hidden on the narrowest screens, where the icon alone carries
+ * the meaning and the button still has an accessible name.
+ */
 export function SignOutButton() {
   const [pending, startTransition] = useTransition();
 
@@ -14,10 +19,11 @@ export function SignOutButton() {
       disabled={pending}
       onClick={() => startTransition(() => void signOut())}
       title="Sign out"
-      className="inline-flex items-center gap-1.5 rounded-lg border border-border-soft px-2.5 py-2 text-sm font-medium text-brand-black/70 transition-colors hover:border-red-200 hover:text-red-600 disabled:opacity-50"
+      aria-label="Sign out"
+      className="inline-flex size-10 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:border-danger/40 hover:text-danger disabled:opacity-50 sm:w-auto sm:gap-1.5 sm:px-3"
     >
-      <LogOut aria-hidden="true" className="h-4 w-4" />
-      <span className="hidden sm:inline">Sign out</span>
+      <LogOut aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      <span className="hidden text-sm font-semibold sm:inline">Sign out</span>
     </button>
   );
 }

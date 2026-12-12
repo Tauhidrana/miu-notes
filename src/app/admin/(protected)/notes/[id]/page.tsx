@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { createClientServer } from "@/lib/supabase/server";
 import { EditNoteForm } from "@/components/admin/edit-note-form";
-import { Badge } from "@/components/ui";
+import { Badge } from "@/components/ui/surface";
 import { normalizeNote } from "@/lib/types";
 import { formatBytes, formatCount, formatDate } from "@/lib/constants";
 import type { DepartmentOption } from "@/lib/types";
@@ -52,27 +53,30 @@ export default async function EditNotePage({ params }: PageProps) {
       <div>
         <Link
           href="/admin/notes"
-          className="text-sm font-medium text-muted transition-colors hover:text-brand-blue"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-accent"
         >
-          ← Back to notes
+          <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          Back to notes
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-brand-black">
+
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">
           Edit note
         </h1>
-        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
+
+        <div className="tabular mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           {note.is_published ? (
-            <Badge tone="green">Published</Badge>
+            <Badge tone="success">Published</Badge>
           ) : (
-            <Badge tone="amber">Draft</Badge>
+            <Badge tone="warning">Draft</Badge>
           )}
-          <span>{note.file_name}</span>
-          <span>·</span>
+          <span className="font-medium text-ink/80">{note.file_name}</span>
+          <span aria-hidden="true">·</span>
           <span>{formatBytes(note.file_size)}</span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>{formatCount(note.download_count)} downloads</span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>{formatCount(note.view_count)} views</span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>uploaded {formatDate(note.created_at)}</span>
         </div>
       </div>
@@ -82,11 +86,12 @@ export default async function EditNotePage({ params }: PageProps) {
         departments={(departments ?? []) as DepartmentOption[]}
       />
 
-      <div className="flex gap-2">
+      <div>
         <Link
           href={`/notes/${note.id}`}
-          className="rounded-xl border border-border-soft bg-white px-4 py-2.5 text-sm font-semibold text-brand-black transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-bg-raised px-4 text-sm font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent"
         >
+          <ExternalLink aria-hidden="true" className="size-4" strokeWidth={1.75} />
           View public page
         </Link>
       </div>

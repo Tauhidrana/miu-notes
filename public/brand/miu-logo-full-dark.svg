@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" width="1080" height="680" role="img" aria-label="MIU Notes — The Divine Light Guides Us.">
+  <defs>
+    <linearGradient id="miu-full-arrow-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93c5fd"/>
+      <stop offset="0.5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="miu-full-dot-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+
+  <!--
+    Full logo for dark surfaces.
+
+    The artwork is identical to miu-logo-full.svg. The ink changes: the
+    near-black stroke and wordmark become white so the mark keeps its
+    contrast, and the tagline moves from the mid-grey to a lighter grey.
+    The blue swoosh is untouched.
+  -->
+
+  <!-- MIU base mark (original proportions) -->
+  <g fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 170 V60 L156 143 L204 100"/>
+    <path d="M247 102 V170"/>
+    <path d="M306 102 V137 A35 35 0 0 0 376 137 V102"/>
+  </g>
+
+  <!-- i dot -->
+  <circle cx="247" cy="60" r="13" fill="url(#miu-full-dot-dark)"/>
+
+  <!-- tapered arrow swoosh -->
+  <path d="M239 208 C340 212 415 190 462 143 L449 130 C405 168 335 196 239 208 Z" fill="url(#miu-full-arrow-dark)"/>
+  <polygon points="479,100 424,119 482,148" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- NOTES wordmark -->
+  <line x1="60" y1="262" x2="166" y2="262" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="376" y1="262" x2="482" y2="262" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="278" y="272" text-anchor="middle" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="600" letter-spacing="14" fill="#ffffff">NOTES</text>
+
+  <!-- tagline -->
+  <text x="271" y="312" text-anchor="middle" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-size="14" letter-spacing="1.2" fill="#94a3b8">The Divine Light Guides Us.</text>
+</svg>

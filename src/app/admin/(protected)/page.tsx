@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import { createClientServer } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
-import { Badge, Card, EmptyState } from "@/components/ui";
+import { Badge, Card } from "@/components/ui/surface";
+import { EmptyState } from "@/components/ui/states";
+import { Button } from "@/components/ui/button";
 import { formatBytes, formatCount, formatDate } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -67,36 +69,36 @@ export default async function AdminDashboardPage() {
       label: "Total notes",
       value: formatCount(stats.total_notes ?? 0),
       detail: `${formatCount(stats.published_notes ?? 0)} published`,
-      icon: FileText,
-      accent: "bg-brand-blue-soft text-brand-blue",
+      Icon: FileText,
+      accent: "bg-accent-soft text-accent",
     },
     {
-      label: "Total downloads",
+      label: "Downloads",
       value: formatCount(stats.sum_downloads ?? 0),
       detail: `${formatCount(stats.sum_views ?? 0)} views`,
-      icon: Download,
-      accent: "bg-emerald-50 text-emerald-600",
+      Icon: Download,
+      accent: "bg-success-soft text-success",
     },
     {
       label: "Subjects",
       value: formatCount(stats.total_subjects ?? 0),
       detail: "across all semesters",
-      icon: BookOpen,
-      accent: "bg-amber-50 text-amber-600",
+      Icon: BookOpen,
+      accent: "bg-warning-soft text-warning",
     },
     {
       label: "Departments",
       value: formatCount(stats.total_departments ?? 0),
       detail: "including non-departmental",
-      icon: Building2,
-      accent: "bg-violet-50 text-violet-600",
+      Icon: Building2,
+      accent: "bg-info-soft text-info",
     },
     {
       label: "Storage used",
       value: formatBytes(stats.total_storage_bytes ?? 0),
       detail: "of uploaded files",
-      icon: HardDrive,
-      accent: "bg-sky-50 text-sky-600",
+      Icon: HardDrive,
+      accent: "bg-accent-soft text-accent",
     },
   ];
 
@@ -113,37 +115,35 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-brand-black">
-            Dashboard
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Dashboard</h1>
           <p className="mt-1 text-sm text-muted">
             An overview of everything published on MIU Notes.
           </p>
         </div>
-        <Link
-          href="/admin/notes/new"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-blue/20 transition-colors hover:bg-brand-blue-dark"
-        >
-          <Plus aria-hidden="true" className="h-4 w-4" />
-          Add Note
-        </Link>
+        <Button asChild className="w-full sm:w-auto">
+          <Link href="/admin/notes/new">
+            <Plus aria-hidden="true" />
+            Add Note
+          </Link>
+        </Button>
       </div>
 
       {/* Metric cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {metrics.map((metric) => {
-          const Icon = metric.icon;
+          const Icon = metric.Icon;
+
           return (
             <Card key={metric.label} className="p-4">
               <span
-                className={`mb-3 flex h-9 w-9 items-center justify-center rounded-lg ${metric.accent}`}
+                className={`mb-3 flex size-9 items-center justify-center rounded-lg ${metric.accent}`}
               >
-                <Icon aria-hidden="true" className="h-4.5 w-4.5" />
+                <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
               </span>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                 {metric.label}
               </p>
-              <p className="mt-0.5 text-xl font-bold text-brand-black">
+              <p className="tabular mt-0.5 text-xl font-bold text-ink">
                 {metric.value}
               </p>
               <p className="mt-0.5 text-[11px] text-muted">{metric.detail}</p>
@@ -154,10 +154,8 @@ export default async function AdminDashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Notes per department */}
-        <Card className="p-5">
-          <h2 className="mb-4 font-semibold text-brand-black">
-            Notes per department
-          </h2>
+        <Card className="min-w-0 p-5">
+          <h2 className="mb-4 font-semibold text-ink">Notes per department</h2>
           {departmentRows.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">
               No departments yet.
@@ -165,19 +163,18 @@ export default async function AdminDashboardPage() {
           ) : (
             <ul className="space-y-3">
               {departmentRows.map((row) => (
-                <li key={row.department_id}>
-                  <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-                    <span className="truncate font-medium text-brand-black">
+                <li key={row.department_id} className="min-w-0">
+                  <div className="mb-1.5 flex min-w-0 items-baseline justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate font-medium text-ink">
                       {row.department_name}
                     </span>
-                    <span className="shrink-0 text-xs text-muted">
-                      {row.note_count} notes ·{" "}
-                      {formatCount(row.total_downloads)} downloads
+                    <span className="tabular shrink-0 text-xs text-muted">
+                      {row.note_count} notes · {formatCount(row.total_downloads)} dl
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-surface">
+                  <div className="h-2 overflow-hidden rounded-full bg-bg-inset">
                     <div
-                      className="h-full rounded-full bg-brand-blue transition-all"
+                      className="h-full rounded-full bg-accent transition-all"
                       style={{
                         width: `${Math.max(2, (row.note_count / maxNotes) * 100)}%`,
                       }}
@@ -192,10 +189,10 @@ export default async function AdminDashboardPage() {
         {/* Recent uploads */}
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-brand-black">Recent uploads</h2>
+            <h2 className="font-semibold text-ink">Recent uploads</h2>
             <Link
               href="/admin/notes"
-              className="text-xs font-semibold text-brand-blue transition-colors hover:text-brand-blue-dark"
+              className="text-xs font-semibold text-accent transition-colors hover:text-accent-hover"
             >
               View all
             </Link>
@@ -206,7 +203,7 @@ export default async function AdminDashboardPage() {
               No notes uploaded yet.
             </p>
           ) : (
-            <ul className="divide-y divide-border-soft">
+            <ul className="divide-y divide-line">
               {recent.map((note) => {
                 const subject = Array.isArray(note.subject)
                   ? note.subject[0]
@@ -224,7 +221,7 @@ export default async function AdminDashboardPage() {
                       className="group flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-brand-black group-hover:text-brand-blue">
+                        <p className="truncate text-sm font-medium text-ink transition-colors group-hover:text-accent">
                           {note.title}
                         </p>
                         <p className="mt-0.5 truncate text-xs text-muted">
@@ -234,17 +231,17 @@ export default async function AdminDashboardPage() {
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         {note.is_published ? (
-                          <Badge tone="green">Live</Badge>
+                          <Badge tone="success">Live</Badge>
                         ) : (
-                          <Badge tone="amber">Draft</Badge>
+                          <Badge tone="warning">Draft</Badge>
                         )}
-                        <span className="inline-flex items-center gap-1 text-xs text-muted">
-                          <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span className="tabular inline-flex items-center gap-1 text-xs text-muted">
+                          <Eye aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
                           {formatCount(note.view_count)}
                         </span>
                       </div>
                     </Link>
-                    <p className="mt-1 text-[11px] text-muted">
+                    <p className="tabular mt-1 text-[11px] text-muted">
                       {formatDate(note.created_at)}
                     </p>
                   </li>

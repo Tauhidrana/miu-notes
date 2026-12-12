@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, Maximize2, Minimize2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 /**
  * In-browser PDF reader.
  *
- * Uses the native browser PDF plugin inside an <object> tag so the file is
+ * Uses the native browser PDF plugin inside an `<object>` tag so the file is
  * rendered by the device's own viewer — this works on mobile browsers and
  * avoids shipping a heavy JS PDF renderer. A fullscreen toggle is provided
  * for phone users, and a download fallback sits behind the toolbar.
@@ -53,24 +54,27 @@ export function PdfViewer({
   return (
     <div
       ref={containerRef}
-      className={
+      className={cn(
         fullscreen
-          ? "fixed inset-0 z-[100] flex flex-col bg-brand-black"
-          : "flex flex-col overflow-hidden rounded-[16px] border border-border-soft bg-white shadow-sm"
-      }
+          ? "fixed inset-0 z-[100] flex flex-col bg-ink"
+          : "flex flex-col overflow-hidden rounded-xl border border-line bg-bg-raised shadow-xs",
+      )}
     >
       {/* Toolbar */}
-      <div className="flex items-center gap-3 border-b border-border-soft bg-white px-4 py-3">
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-brand-black">
+      <div className="flex items-center gap-2 border-b border-line bg-bg-raised px-3 py-2.5 sm:gap-3 sm:px-4">
+        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">
           {fileName}
         </p>
 
         <a
           href={downloadHref ?? url}
           download={downloadHref ? fileName : undefined}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border-soft bg-white px-3 py-2 text-xs font-semibold text-brand-black transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
+          // The label is hidden on a phone, where the icon is the only visible
+          // content, so the link needs an explicit name to stay accessible.
+          aria-label={`Download ${fileName}`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-bg-raised px-3 text-xs font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent"
         >
-          <Download aria-hidden="true" className="h-3.5 w-3.5" />
+          <Download aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
           <span className="hidden sm:inline">Download</span>
         </a>
 
@@ -78,12 +82,12 @@ export function PdfViewer({
           type="button"
           onClick={toggleFullscreen}
           aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-blue px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-hover"
         >
           {fullscreen ? (
-            <Minimize2 aria-hidden="true" className="h-3.5 w-3.5" />
+            <Minimize2 aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
           ) : (
-            <Maximize2 aria-hidden="true" className="h-3.5 w-3.5" />
+            <Maximize2 aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
           )}
           <span className="hidden sm:inline">
             {fullscreen ? "Exit" : "Fullscreen"}
@@ -98,30 +102,30 @@ export function PdfViewer({
               if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
             }}
             aria-label="Close reader"
-            className="inline-flex items-center justify-center rounded-xl border border-border-soft px-2 py-2 text-brand-black/60 transition-colors hover:text-brand-black"
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-bg-inset hover:text-ink"
           >
-            <X aria-hidden="true" className="h-4 w-4" />
+            <X aria-hidden="true" className="size-4" strokeWidth={1.75} />
           </button>
         ) : null}
       </div>
 
       {/* Viewer */}
-      <div className="min-h-0 flex-1 bg-surface">
+      <div className="min-h-0 flex-1 bg-bg-inset">
         {failed ? (
           <div className="flex h-full min-h-96 flex-col items-center justify-center gap-3 p-8 text-center">
-            <p className="font-semibold text-brand-black">
+            <p className="font-semibold text-ink">
               Your browser could not display this PDF inline
             </p>
-            <p className="max-w-sm text-sm text-muted">
+            <p className="max-w-sm text-sm leading-relaxed text-muted">
               This happens when the mobile browser has no built-in PDF viewer.
               Download the file and open it with any PDF reader.
             </p>
             <a
               href={downloadHref ?? url}
               download={downloadHref ? fileName : undefined}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+              className="mt-2 inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
             >
-              <Download aria-hidden="true" className="h-4 w-4" />
+              <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
               Download file
             </a>
           </div>
@@ -135,15 +139,15 @@ export function PdfViewer({
           >
             {/* Shown by browsers that cannot render the object at all. */}
             <div className="flex h-full min-h-96 flex-col items-center justify-center gap-3 p-8 text-center">
-              <p className="font-semibold text-brand-black">
+              <p className="font-semibold text-ink">
                 Inline preview is unavailable
               </p>
               <a
                 href={downloadHref ?? url}
                 download={downloadHref ? fileName : undefined}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-blue-dark"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
               >
-                <Download aria-hidden="true" className="h-4 w-4" />
+                <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 Download the file
               </a>
             </div>
