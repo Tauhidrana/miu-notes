@@ -139,21 +139,3 @@ export type Profile = {
   created_at: string;
 };
 
-/** Shape returned by the note listing RPC used for global search. */
-export type SearchResult = {
-  note_id: string;
-  title: string;
-  description: string | null;
-  file_path: string;
-  file_name: string;
-  file_size: number | null;
-  mime_type: string | null;
-  download_count: number;
-  view_count: number;
-  subject_name: string;
-  subject_code: string | null;
-  semester: number;
-  department_name: string;
-  department_slug: string;
-  rank: number;
-};

@@ -50,6 +50,11 @@ function revalidatePublicContent() {
   revalidatePath("/non-departmental");
 }
 
+/** Escapes user text so ILIKE treats %, _ and \ as literal characters. */
+function likeLiteral(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
 /** Converts a thrown error into a serialisable result for the client. */
 function toErrorResult(error: unknown): {
   ok: false;
@@ -189,6 +194,7 @@ async function resolveSubject(input: {
   semester: number;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const name = input.name.trim();
+  const pattern = likeLiteral(name);
   if (!name) return { ok: false, error: "Subject name is required." };
   if (!input.department_id) {
     return { ok: false, error: "Please choose a department." };
@@ -205,7 +211,7 @@ async function resolveSubject(input: {
     .select("id")
     .eq("department_id", input.department_id)
     .eq("semester", input.semester)
-    .ilike("name", name)
+    .ilike("name", pattern)
     .limit(1);
 
   if (lookupError) throw lookupError;
@@ -234,7 +240,7 @@ async function resolveSubject(input: {
       .select("id")
       .eq("department_id", input.department_id)
       .eq("semester", input.semester)
-      .ilike("name", name)
+      .ilike("name", pattern)
       .limit(1);
 
     if (retry && retry.length > 0) return { ok: true, id: retry[0].id };
@@ -252,6 +258,7 @@ export async function createSubject(input: SubjectInput) {
     const supabase = await createClientServer();
 
     const name = input.name.trim();
+    const pattern = likeLiteral(name);
     if (!name) return { ok: false as const, error: "Name is required." };
     if (!SEMESTERS.includes(input.semester as never)) {
       return { ok: false as const, error: "Semester must be between 1 and 8." };
@@ -263,7 +270,7 @@ export async function createSubject(input: SubjectInput) {
       .select("id")
       .eq("department_id", input.department_id)
       .eq("semester", input.semester)
-      .ilike("name", name)
+      .ilike("name", pattern)
       .limit(1);
 
     if (duplicate && duplicate.length > 0) {
@@ -296,6 +303,7 @@ export async function updateSubject(id: string, input: SubjectInput) {
     const supabase = await createClientServer();
 
     const name = input.name.trim();
+    const pattern = likeLiteral(name);
     if (!name) return { ok: false as const, error: "Name is required." };
     if (!SEMESTERS.includes(input.semester as never)) {
       return { ok: false as const, error: "Semester must be between 1 and 8." };
@@ -307,7 +315,7 @@ export async function updateSubject(id: string, input: SubjectInput) {
       .select("id")
       .eq("department_id", input.department_id)
       .eq("semester", input.semester)
-      .ilike("name", name)
+      .ilike("name", pattern)
       .neq("id", id)
       .limit(1);
 
@@ -423,7 +431,8 @@ async function removeStoredFile(
 ) {
   if (!path) return;
   try {
-    await supabase.storage.from("notes").remove([path]);
+    const { error } = await supabase.storage.from("notes").remove([path]);
+    if (error) throw error;
   } catch {
     // Best-effort cleanup — a sweep removes anything left behind.
   }
@@ -612,7 +621,7 @@ export async function replaceNoteFile(
 
     // Remove the previous object (it is no longer referenced).
     if (note.file_path && note.file_path !== "pending") {
-      await supabase.storage.from("notes").remove([note.file_path]);
+      await removeStoredFile(supabase, note.file_path);
     }
 
     revalidatePath("/admin/notes");
@@ -639,7 +648,7 @@ export async function deleteNote(id: string) {
     if (error) throw error;
 
     if (note?.file_path && note.file_path !== "pending") {
-      await supabase.storage.from("notes").remove([note.file_path]);
+      await removeStoredFile(supabase, note.file_path);
     }
 
     revalidatePath("/admin/notes");

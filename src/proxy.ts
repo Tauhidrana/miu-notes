@@ -156,14 +156,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(forbiddenUrl);
   }
 
-  // An admin who is already signed in has no use for the login screen.
-  if (pathname === "/admin/login") {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/admin";
-    dashboardUrl.search = "";
-    return NextResponse.redirect(dashboardUrl);
-  }
-
   return response;
 }
 

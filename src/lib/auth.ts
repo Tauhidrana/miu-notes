@@ -10,15 +10,6 @@ import { cache } from "react";
 import { createClientServer } from "./supabase/server";
 import type { Profile } from "./types";
 
-/** Returns the currently signed-in user, or null when anonymous. */
-export const getCurrentUser = cache(async () => {
-  const supabase = await createClientServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-});
-
 /**
  * Returns the profile of the signed-in user.
  * `is_admin` is the single source of truth for admin access.

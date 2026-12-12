@@ -138,7 +138,7 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
       {/* The subject list streams in at request time so newly published
           notes show up immediately. */}
       <div className="mt-8">
-        <Suspense fallback={<SubjectListSkeleton />}>
+        <Suspense fallback={<SkeletonList count={6} />}>
           <SubjectList
             departmentId={department.id}
             departmentSlug={department.slug}
@@ -167,11 +167,6 @@ async function DepartmentNoteCount({ departmentId }: { departmentId: string }) {
       {formatCount(total)} {total === 1 ? "note" : "notes"} available
     </p>
   );
-}
-
-/** Placeholder shown while the subject list streams in. */
-function SubjectListSkeleton() {
-  return <SkeletonList count={6} />;
 }
 
 /**

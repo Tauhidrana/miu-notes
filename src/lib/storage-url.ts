@@ -52,12 +52,3 @@ export function downloadUrl(filePath: string, fileName: string): string {
   const name = encodeURIComponent(fileName);
   return `${publicFileUrl(filePath)}?download=${name}`;
 }
-
-/**
- * The direct public URL that renders the file inline.
- *
- * Used for the in-browser PDF viewer.
- */
-export function inlineFileUrl(filePath: string): string {
-  return publicFileUrl(filePath);
-}

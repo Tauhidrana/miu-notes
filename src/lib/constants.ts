@@ -22,14 +22,6 @@ export const SITE = {
  */
 export const SITE_COPY_YEAR = Number(process.env.NEXT_PUBLIC_SITE_COPY_YEAR);
 
-/** Main navigation shown in the header. Admin lives in the footer only. */
-export const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/departments", label: "Departments" },
-  { href: "/non-departmental", label: "Non-Departmental" },
-  { href: "/search", label: "Search" },
-] as const;
-
 /** Slug reserved for the cross-department "Non-Departmental" category. */
 export const NON_DEPARTMENTAL_SLUG = "non-departmental";
 

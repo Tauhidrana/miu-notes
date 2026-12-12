@@ -27,9 +27,7 @@ import {
   FILE_ACCEPT_ATTR,
   MAX_FILE_SIZE_BYTES,
 } from "@/lib/constants";
-
-/** Bucket that holds the note files. */
-export const NOTES_BUCKET = "notes";
+import { NOTES_BUCKET } from "@/lib/storage-url";
 
 /** Progress of a running upload. */
 export type UploadProgress = {

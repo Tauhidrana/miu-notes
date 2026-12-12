@@ -50,7 +50,7 @@ const buttonVariants = cva(
   },
 );
 
-export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     /** Shows a spinner and blocks interaction while an action runs. */
@@ -87,5 +87,3 @@ export function Button({
     </Component>
   );
 }
-
-export { buttonVariants };

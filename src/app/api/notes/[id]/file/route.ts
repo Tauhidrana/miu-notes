@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClientServer } from "@/lib/supabase/server";
-import { inlineFileUrl } from "@/lib/storage-url";
+import { publicFileUrl } from "@/lib/storage-url";
 
 /**
  * GET /api/notes/:id/file
@@ -34,7 +34,7 @@ export async function GET(
     return NextResponse.json({ error: "Note not found." }, { status: 404 });
   }
 
-  return NextResponse.redirect(inlineFileUrl(note.file_path), {
+  return NextResponse.redirect(publicFileUrl(note.file_path), {
     status: 302,
     headers: {
       // The redirect target changes only when the file is replaced, so it can

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { createClientServer } from "@/lib/supabase/server";
 import { DepartmentManager } from "@/components/admin/department-manager";
-import { NOTE_SELECT } from "@/lib/data";
-import { normalizeNotes } from "@/lib/types";
 import type { Department } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -32,10 +30,8 @@ export default async function AdminDepartmentsPage() {
     .from("subjects")
     .select("id, department_id");
 
-  const { data: notes } = await supabase
-    .from("notes")
-    .select(NOTE_SELECT)
-    .eq("is_published", true);
+  // Count in the database instead of downloading every note row.
+  const { data: noteCounts } = await supabase.rpc("department_note_counts");
 
   const subjectCount = new Map<string, number>();
   (subjects ?? []).forEach((subject) => {
@@ -46,11 +42,11 @@ export default async function AdminDepartmentsPage() {
   });
 
   const noteCount = new Map<string, number>();
-  normalizeNotes((notes ?? []) as never[]).forEach((note) => {
-    const departmentId = note.department?.id;
-    if (!departmentId) return;
-    noteCount.set(departmentId, (noteCount.get(departmentId) ?? 0) + 1);
-  });
+  (noteCounts ?? []).forEach(
+    (row: { department_id: string; note_count: number }) => {
+      noteCount.set(row.department_id, Number(row.note_count ?? 0));
+    },
+  );
 
   const rows = (departments ?? []).map((department) => ({
     ...(department as Department),

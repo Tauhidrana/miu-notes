@@ -15,6 +15,7 @@ import { Badge, Card } from "@/components/ui/surface";
 import { EmptyState } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";
 import { formatBytes, formatCount, formatDate } from "@/lib/constants";
+import { normalizeRelation } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -205,14 +206,8 @@ export default async function AdminDashboardPage() {
           ) : (
             <ul className="divide-y divide-line">
               {recent.map((note) => {
-                const subject = Array.isArray(note.subject)
-                  ? note.subject[0]
-                  : note.subject;
-                const department = subject?.department
-                  ? Array.isArray(subject.department)
-                    ? subject.department[0]
-                    : subject.department
-                  : null;
+                const subject = normalizeRelation(note.subject);
+                const department = normalizeRelation(subject?.department);
 
                 return (
                   <li key={note.id} className="py-3">

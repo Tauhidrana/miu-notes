@@ -61,19 +61,5 @@ export async function GET(
   return NextResponse.json({ downloads: result.downloads });
 }
 
-export async function POST(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const { id } = await params;
-  const result = await countDownload(id);
-
-  if (!result.ok) {
-    return NextResponse.json(
-      { error: result.message },
-      { status: result.status },
-    );
-  }
-
-  return NextResponse.json({ downloads: result.downloads });
-}
+// The client posts, older tests GET — both run the same counter.
+export { GET as POST };

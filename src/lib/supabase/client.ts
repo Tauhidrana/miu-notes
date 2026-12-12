@@ -11,7 +11,6 @@
  */
 
 import { createBrowserClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
@@ -34,22 +33,4 @@ export function createClientBrowser() {
     );
   }
   return createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
-
-/**
- * Admin client using the service-role key.
- * ONLY usable from Route Handlers / Server Actions — never exposed to the browser.
- * Bypasses RLS, so it is used for privileged operations like admin user creation.
- */
-export function createServiceRoleClient() {
-  const url = SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    throw new Error(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY on the server.",
-    );
-  }
-  return createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
 }

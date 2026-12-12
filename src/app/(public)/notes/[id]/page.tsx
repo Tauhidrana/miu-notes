@@ -16,7 +16,7 @@ import { ViewCounter } from "@/components/view-counter";
 import { DownloadCounter } from "@/components/download-counter";
 import { Badge } from "@/components/ui/surface";
 import { getNoteById } from "@/lib/data";
-import { downloadUrl, inlineFileUrl } from "@/lib/storage-url";
+import { downloadUrl, publicFileUrl } from "@/lib/storage-url";
 import {
   FILE_TYPE_LABEL,
   fileExtension,
@@ -64,7 +64,7 @@ export default async function NotePage({ params }: PageProps) {
   // The file is served straight from the Supabase Storage CDN rather than
   // through this app. Proxied through a Vercel function the bytes would be
   // capped at ~4.5 MB and the download would fail for a large lecture PDF.
-  const fileUrl = inlineFileUrl(note.file_path);
+  const fileUrl = publicFileUrl(note.file_path);
   const fileDownloadUrl = downloadUrl(note.file_path, note.file_name);
 
   const department = note.department;

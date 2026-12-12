@@ -33,9 +33,7 @@ const fieldVariants = cva(
   },
 );
 
-export type FieldVariants = VariantProps<typeof fieldVariants>;
-
-export { fieldVariants };
+type FieldVariants = VariantProps<typeof fieldVariants>;
 
 /**
  * A labelled text input.
