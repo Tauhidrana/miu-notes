@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Opencode-DCP/opencode-dynamic-context-pruning/master/dcp.schema.json",
+  // Keep context lean across long MIU Notes sessions.
+  "enabled": true,
+  "autoUpdate": false,
+  "pruneNotification": "minimal",
+  "commands": {
+    "enabled": true,
+    "protectedTools": ["todowrite", "todoread", "task", "skill"]
+  },
+  // Never prune the files that define how this project works.
+  "protectedFilePatterns": [
+    "**/AGENTS.md",
+    "**/supabase/migrations/**",
+    "**/.env.example"
+  ],
+  "compress": {
+    "mode": "range",
+    "permission": "allow",
+    "protectedTools": ["todowrite", "todoread", "task", "skill"],
+    "protectUserMessages": true
+  },
+  "strategies": {
+    "deduplication": {
+      "enabled": true,
+      "protectedTools": ["todowrite", "todoread", "task", "skill"]
+    },
+    "purgeErrors": {
+      "enabled": true,
+      "turns": 4
+    }
+  }
+}
