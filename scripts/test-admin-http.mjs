@@ -5,18 +5,9 @@
  * the browser would, and then checks that the admin pages are reachable and
  * that the protected pages are blocked without a session.
  */
-import { readFileSync } from "node:fs";
-import { createTestSession } from "./lib/test-session.mjs";
+import { createTestSession, readLocalEnv } from "./lib/test-session.mjs";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index), line.slice(index + 1)];
-    }),
-);
+const env = readLocalEnv();
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3111";
 const EMAIL = process.env.ADMIN_EMAIL ?? "tauhidrana00@gmail.com";

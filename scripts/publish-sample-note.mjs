@@ -4,17 +4,9 @@
  * Uses the Supabase admin API with a genuine admin JWT, exactly the way the
  * admin panel does, so RLS is exercised rather than bypassed.
  */
-import { readFileSync } from "node:fs";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index), line.slice(index + 1)];
-    }),
-);
+import { readLocalEnv } from "./lib/test-session.mjs";
+const env = readLocalEnv();
 
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
 

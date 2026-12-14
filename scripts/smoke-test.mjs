@@ -11,18 +11,9 @@
  *
  * Run with: node scripts/smoke-test.mjs
  */
-import { readFileSync } from "node:fs";
-import { createTestSession } from "./lib/test-session.mjs";
+import { createTestSession, readLocalEnv } from "./lib/test-session.mjs";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index), line.slice(index + 1)];
-    }),
-);
+const env = readLocalEnv();
 
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

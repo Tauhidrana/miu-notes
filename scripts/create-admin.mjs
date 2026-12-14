@@ -9,17 +9,9 @@
  * The `handle_new_user` trigger creates the profile row automatically, but
  * this script also handles the case where the row is missing.
  */
-import { readFileSync } from "node:fs";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index), line.slice(index + 1)];
-    }),
-);
+import { readLocalEnv } from "./lib/test-session.mjs";
+const env = readLocalEnv();
 
 const [email, password] = process.argv.slice(2);
 

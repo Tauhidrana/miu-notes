@@ -11,7 +11,12 @@
  */
 import { readFileSync } from "node:fs";
 
-/** Reads `.env.local` into a plain object. */
+/**
+ * Reads `.env.local` into a plain object.
+ *
+ * The values are unquoted, because a dotenv file may wrap a value in quotes
+ * and a quoted URL is not a valid URL when it is concatenated with a path.
+ */
 export function readLocalEnv() {
   let raw = "";
   try {
@@ -26,7 +31,10 @@ export function readLocalEnv() {
       .map((line) => {
         const index = line.indexOf("=");
         if (index === -1) return ["", ""];
-        return [line.slice(0, index).trim(), line.slice(index + 1).trim()];
+        return [
+          line.slice(0, index).trim(),
+          line.slice(index + 1).trim().replace(/^["']|["']$/g, ""),
+        ];
       }),
   );
 }

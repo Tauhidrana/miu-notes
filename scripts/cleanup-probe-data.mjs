@@ -3,17 +3,9 @@
  * left. Run after diagnostics so the production database only holds real
  * content.
  */
-import { readFileSync } from "node:fs";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index), line.slice(index + 1)];
-    }),
-);
+import { readLocalEnv } from "./lib/test-session.mjs";
+const env = readLocalEnv();
 
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;

@@ -16,17 +16,10 @@
  * line or stored in the repository.
  */
 import { readFileSync } from "node:fs";
+import { readLocalEnv } from "./lib/test-session.mjs";
 import { createTestSession } from "./lib/test-session.mjs";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index).trim(), line.slice(index + 1).trim()];
-    }),
-);
+const env = readLocalEnv();
 
 const [email, password] = process.argv.slice(2);
 

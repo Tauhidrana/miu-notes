@@ -9,17 +9,9 @@
  *   - the view endpoint increments the view counter
  *   - the global search finds the note
  */
-import { readFileSync } from "node:fs";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index), line.slice(index + 1)];
-    }),
-);
+import { readLocalEnv } from "./lib/test-session.mjs";
+const env = readLocalEnv();
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3111";
 const url = env.NEXT_PUBLIC_SUPABASE_URL;

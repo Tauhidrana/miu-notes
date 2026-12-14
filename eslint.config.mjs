@@ -12,6 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The self-hosted PDF.js worker is vendored from Mozilla and is
+    // minified. Linting it reports thousands of false positives in code
+    // that must not be edited.
+    "public/pdfjs/**",
+    // The screenshots are build artefacts, not source.
+    "docs/screenshots/**",
+    "lighthouse/**",
   ]),
 ]);
 

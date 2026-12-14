@@ -3,19 +3,11 @@
  *
  * Usage: node scripts/verify-routes.mjs [baseUrl]
  */
-import { readFileSync } from "node:fs";
 
 const BASE = process.argv[2] ?? process.env.BASE_URL ?? "http://localhost:3111";
 
-const env = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
-    .split("\n")
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const index = line.indexOf("=");
-      return [line.slice(0, index), line.slice(index + 1)];
-    }),
-);
+import { readLocalEnv } from "./lib/test-session.mjs";
+const env = readLocalEnv();
 
 const serviceHeaders = {
   apikey: env.SUPABASE_SERVICE_ROLE_KEY,
