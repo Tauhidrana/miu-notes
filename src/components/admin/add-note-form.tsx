@@ -341,38 +341,15 @@ export function AddNoteForm({
         </div>
       ) : null}
 
-      {/* ------------------------------------------------- Section: details */}
-      <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
-        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
-          Note details
-        </legend>
-
-        <div className="mt-4 space-y-4">
-          <Input
-            id="note-title"
-            required
-            label="Title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="e.g. Engineering Mathematics — Lecture 03"
-          />
-
-          <Textarea
-            id="note-description"
-            label="Description (optional)"
-            rows={2}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="Short summary of what this note covers"
-          />
-        </div>
-      </fieldset>
-
       {/* ------------------------------------------ Section: where it belongs */}
       <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
-        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
-          Placement
-        </legend>
+        <legend className="sr-only">Where the note belongs</legend>
+
+        <StepHeading
+          step={1}
+          title="Where does it belong?"
+          hint="Pick the department and the semester first — the subject list depends on both."
+        />
 
         <div className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -469,11 +446,46 @@ export function AddNoteForm({
         </div>
       </fieldset>
 
+      {/* ------------------------------------------------- Section: details */}
+      <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
+        <legend className="sr-only">Note details</legend>
+
+        <StepHeading
+          step={2}
+          title="What is it called?"
+          hint="A clear title helps students find the right note straight away."
+        />
+
+        <div className="mt-4 space-y-4">
+          <Input
+            id="note-title"
+            required
+            label="Title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="e.g. Engineering Mathematics — Lecture 03"
+          />
+
+          <Textarea
+            id="note-description"
+            label="Description (optional)"
+            rows={2}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="Short summary of what this note covers"
+          />
+        </div>
+      </fieldset>
+
       {/* --------------------------------------------------- Section: the file */}
       <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
-        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
-          File
-        </legend>
+        <legend className="sr-only">The file</legend>
+
+        <StepHeading
+          step={3}
+          title="Add the file"
+          hint="The file goes straight to storage — it never passes through the server."
+        />
 
         <div className="mt-4">
           <label htmlFor="note-file" className="block text-[13px] font-medium text-ink">
@@ -606,9 +618,13 @@ export function AddNoteForm({
 
       {/* ----------------------------------------------- Section: visibility */}
       <fieldset className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs">
-        <legend className="px-1.5 text-[13px] font-bold uppercase tracking-wide text-muted">
-          Visibility
-        </legend>
+        <legend className="sr-only">Visibility</legend>
+
+        <StepHeading
+          step={4}
+          title="Publish"
+          hint="Publish now, or keep it as a draft until it is ready."
+        />
 
         <div className="mt-4 space-y-4">
           <Input
@@ -637,15 +653,54 @@ export function AddNoteForm({
       </fieldset>
 
       {/* ------------------------------------------------------- Submit row */}
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+      {/*
+        The submit row is sticky at the bottom of the viewport on a phone, so
+        the button is always in thumb reach while a long form is filled in.
+        The spacer below it keeps the last field clear of the bar, which
+        would otherwise cover it.
+      */}
+      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur-xl sm:mx-0 sm:border sm:bg-bg-raised sm:px-5 sm:shadow-md">
         <Button type="submit" loading={busy} size="lg">
           {busy ? "Uploading…" : "Add Note"}
         </Button>
-        <p className="text-xs text-muted">
+        <p className="hidden text-xs text-muted sm:block">
           The department, semester and subject stay selected after upload so
           you can add many notes in a row.
         </p>
       </div>
+      <div aria-hidden="true" className="h-2 sm:hidden" />
     </form>
+  );
+}
+
+/**
+ * The heading of one step.
+ *
+ * The number is decorative — the fieldsets themselves carry the order — so
+ * it is hidden from assistive technology and the title stays the label the
+ * admin actually hears.
+ */
+function StepHeading({
+  step,
+  title,
+  hint,
+}: {
+  step: number;
+  title: string;
+  hint: string;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span
+        aria-hidden="true"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-bold text-on-accent"
+      >
+        {step}
+      </span>
+      <div className="min-w-0">
+        <h3 className="font-semibold text-ink">{title}</h3>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{hint}</p>
+      </div>
+    </div>
   );
 }

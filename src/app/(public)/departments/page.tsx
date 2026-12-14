@@ -29,12 +29,23 @@ export default async function DepartmentsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      {/*
+        The heading is the largest painted element on the page, so it is the
+        one that defines the LCP. It is rendered as real text rather than an
+        image, which keeps it crisp and lets it paint as soon as the HTML
+        arrives.
+      */}
       <PageHeader
         title="All Departments"
         subtitle="Every department has subjects and notes organised semester by semester."
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {/*
+        The track is named explicitly at every breakpoint. A grid with only
+        a `lg:` track has no track on a phone, and the implicit track is
+        sized to its content — which is what makes a page scroll sideways.
+      */}
+      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3">
         {departments.map((department) => (
           <DepartmentCard
             key={department.id}

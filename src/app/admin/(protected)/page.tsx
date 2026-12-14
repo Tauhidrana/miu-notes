@@ -130,7 +130,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Metric cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-5">
         {metrics.map((metric) => {
           const Icon = metric.Icon;
 
@@ -153,7 +153,18 @@ export default async function AdminDashboardPage() {
         })}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/*
+        The `min-w-0` on the grid and on each column lets the cards shrink
+        below their content width on a phone. Without it a long department
+        name widens the whole page and makes it scroll sideways.
+      */}
+      {/*
+        The explicit `grid-cols-1` matters. A grid with only a `lg:` track
+        definition has no track at all on a phone, so the implicit track is
+        sized to `auto` — the widest card — which makes the page scroll
+        sideways. Naming the track makes it a fraction of the container.
+      */}
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Notes per department */}
         <Card className="min-w-0 p-5">
           <h2 className="mb-4 font-semibold text-ink">Notes per department</h2>
@@ -162,10 +173,10 @@ export default async function AdminDashboardPage() {
               No departments yet.
             </p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="min-w-0 space-y-3">
               {departmentRows.map((row) => (
                 <li key={row.department_id} className="min-w-0">
-                  <div className="mb-1.5 flex min-w-0 items-baseline justify-between gap-3 text-sm">
+                  <div className="mb-1.5 flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
                     <span className="min-w-0 truncate font-medium text-ink">
                       {row.department_name}
                     </span>

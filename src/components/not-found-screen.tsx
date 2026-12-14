@@ -12,7 +12,7 @@ import { LogoLink } from "@/components/ui/logo";
 export default function NotFoundScreen() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
-      <LogoLink variant="mark" priority className="h-12 w-auto" />
+      <LogoLink priority className="h-12 w-auto" />
 
       <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-accent">
         Error 404

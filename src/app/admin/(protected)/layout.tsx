@@ -34,7 +34,7 @@ export default async function AdminLayout({
     <div className="flex min-h-dvh flex-col bg-bg-subtle">
       <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <LogoLink variant="mark" priority className="h-7 shrink-0" />
+          <LogoLink priority className="h-7 shrink-0" />
 
           <Link
             href="/admin"
@@ -63,7 +63,7 @@ export default async function AdminLayout({
         <AdminNavRail />
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
 

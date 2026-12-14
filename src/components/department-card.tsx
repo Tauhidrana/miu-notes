@@ -10,8 +10,11 @@ import { cn } from "@/lib/utils";
  *
  * The icon comes from the slug-to-icon map rather than the emoji stored in
  * the database, so every device renders the same, properly weighted glyph.
- * It sits in a soft tinted square, which gives the grid enough colour to be
+ * It sits in a soft tinted tile, which gives the grid enough colour to be
  * scannable without turning it into a rainbow.
+ *
+ * The whole card is one link, so the tap target covers the icon, the name
+ * and the count rather than just the text.
  */
 export function DepartmentCard({
   department,
@@ -43,11 +46,16 @@ export function DepartmentCard({
     <Link
       href={`/departments/${department.slug}`}
       className={cn(
-        "group flex h-full flex-col rounded-xl border border-line bg-bg-raised p-4 shadow-xs transition-all duration-[var(--duration-base)] hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md",
+        "group flex h-full flex-col rounded-xl border border-line bg-bg-raised p-4 shadow-xs transition-all duration-[var(--duration-base)] hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus-visible:-translate-y-0.5 active:translate-y-0 active:shadow-sm",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
+        {/*
+          The icon tile. The tile is decorative — the department name beside
+          it carries the meaning — so it is hidden from assistive
+          technology to keep the card's label short.
+        */}
         <span
           aria-hidden="true"
           className={cn(

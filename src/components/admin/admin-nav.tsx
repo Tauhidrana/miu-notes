@@ -65,7 +65,7 @@ export function AdminNavRail() {
   return (
     <nav
       aria-label="Admin"
-      className="overflow-hidden border-b border-line bg-bg-raised lg:hidden"
+      className="min-w-0 overflow-hidden border-b border-line bg-bg-raised lg:hidden"
     >
       {/*
         The negative margin lets the rail run to the edge of the screen while

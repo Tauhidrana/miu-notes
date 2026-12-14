@@ -45,24 +45,32 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- Hero */}
       <section className="relative overflow-hidden border-b border-line bg-bg-subtle">
         {/*
-          A single soft wash of the brand accent behind the mark. The logo
-          itself is the loudest element on the screen, so the background
-          stays quiet.
+          Two soft washes of the brand colour behind the content. The logo
+          is the loudest element on the screen, so the background stays
+          quiet — this only adds depth.
         */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-40 h-80 bg-[radial-gradient(60%_100%_at_50%_0%,var(--accent-soft)_0%,transparent_70%)]"
+          className="pointer-events-none absolute inset-x-0 -top-56 h-[36rem] bg-[radial-gradient(55%_60%_at_50%_0%,var(--accent-soft)_0%,transparent_70%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -bottom-40 h-80 bg-[radial-gradient(45%_100%_at_50%_100%,var(--accent-soft)_0%,transparent_70%)] opacity-70"
         />
 
-        <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-12 text-center sm:px-6 sm:pb-16 sm:pt-16">
+        <div className="relative mx-auto max-w-3xl px-4 pb-12 pt-10 text-center sm:px-6 sm:pb-16 sm:pt-14">
+          {/*
+            The full logo, with its tagline. The hero is the one place with
+            room for the whole lockup.
+          */}
           <div className="mx-auto mb-6 flex w-fit items-center justify-center">
-            <Logo variant="mark" priority className="h-14 w-auto sm:h-16" />
+            <Logo variant="full" priority className="h-24 w-auto sm:h-28" sizes="(max-width: 640px) 220px, 280px" />
           </div>
 
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <h1 className="text-2xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
             Every note you need, in one place
           </h1>
-          <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-muted sm:text-lg">
             Lecture notes, lab sheets and exam materials for every department
             of the Diploma in Engineering programme — free for every student.
           </p>
@@ -110,7 +118,12 @@ export default async function HomePage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {/*
+          Two columns from 380px upward, so a phone shows a pair of cards
+          rather than a single narrow column. The breakpoint is set in
+          pixels because the card needs a readable minimum width.
+        */}
+        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {departments.map((department) => (
             <DepartmentCard
               key={department.id}
@@ -139,7 +152,7 @@ export default async function HomePage() {
               }
             />
 
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3">
               {recentNotes.map((note) => (
                 <li key={note.id}>
                   <NoteRow note={note} className="h-full" />
@@ -181,8 +194,11 @@ export default async function HomePage() {
                 key={step.title}
                 className="rounded-xl border border-line bg-bg-raised p-5 shadow-xs sm:p-6"
               >
-                <span className="mb-4 flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                  <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                <span
+                  aria-hidden="true"
+                  className="mb-4 flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent"
+                >
+                  <Icon className="size-5" strokeWidth={1.75} />
                 </span>
                 <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-accent">
                   Step {index + 1}

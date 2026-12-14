@@ -109,10 +109,15 @@ export function NoteRow({
       </div>
 
       {/* Actions */}
-      <div className="mt-3 flex gap-2 pl-0 sm:pl-14">
+      {/*
+        The two actions share the row on a wide screen. On a narrow one they
+        wrap onto their own lines rather than shrinking below a comfortable
+        tap target, which is what would otherwise push the card sideways.
+      */}
+      <div className="mt-3 flex flex-wrap gap-2 pl-0 sm:flex-nowrap sm:pl-14">
         <Link
           href={`/notes/${note.id}`}
-          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover sm:flex-none"
+          className="inline-flex h-10 min-w-[7rem] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3 text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover sm:flex-none sm:px-4"
         >
           {isPdf ? "Read" : "Preview"}
         </Link>
@@ -121,7 +126,7 @@ export function NoteRow({
           <a
             href={downloadUrl(note.file_path, note.file_name)}
             aria-label={`Download ${note.title}`}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-bg-raised px-4 text-[13px] font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent sm:flex-none"
+            className="inline-flex h-10 min-w-[7rem] flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-bg-raised px-3 text-[13px] font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent sm:flex-none sm:px-4"
           >
             <Download aria-hidden="true" className="size-4" />
             Download

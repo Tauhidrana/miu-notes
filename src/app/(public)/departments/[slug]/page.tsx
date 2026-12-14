@@ -132,7 +132,7 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
       {/* Semester selector */}
       <div className="mt-7">
         <h2 className="mb-2.5 text-sm font-bold text-ink">Semester</h2>
-        <SegmentedControl items={semesterItems} />
+        <SegmentedControl items={semesterItems} sticky />
       </div>
 
       {/* The subject list streams in at request time so newly published
@@ -235,7 +235,7 @@ async function SubjectList({
           }
         />
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3">
           {subjects.map((subject) => {
             const subjectNotes = notesBySubject.get(subject.id) ?? [];
             const count = subjectNotes.length;

@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { ArrowLeft, Lock } from "lucide-react";
 import { LoginForm } from "@/components/admin/login-form";
 import { Logo } from "@/components/ui/logo";
-import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Admin Sign In",
@@ -19,11 +18,12 @@ export default function AdminLoginPage() {
   return (
     <div className="w-full max-w-sm">
       <div className="mb-7 text-center">
-        <Logo variant="mark" priority className="mx-auto h-14 w-auto" />
+        {/* The full lockup, with its tagline — there is room for it here. */}
+        <Logo variant="full" priority className="mx-auto h-20 w-auto" sizes="200px" />
         <h1 className="mt-5 text-xl font-bold tracking-tight text-ink">
           MIU Admin
         </h1>
-        <p className="mt-1.5 text-sm text-muted">{SITE.tagline}</p>
+        <p className="mt-1.5 text-sm text-muted">Sign in to manage the library</p>
       </div>
 
       <div className="rounded-xl border border-line bg-bg-raised p-6 shadow-xs">
