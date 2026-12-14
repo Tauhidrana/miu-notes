@@ -83,6 +83,14 @@ The reader is **PDF.js canvas-based**, not an `<object>` embed. The embed relied
 - Only the pages near the viewport are drawn; each page releases its canvas when it scrolls away, and the canvas edge is capped so a 3× phone does not allocate an oversized buffer.
 - If the file cannot be opened the reader shows an error with a **Download PDF** fallback — never a blank screen.
 
+## Note previews by file type
+
+`src/app/(public)/notes/[id]/page.tsx` branches on the MIME type:
+
+- **PDF** → the PDF.js reader above.
+- **Image** → shown inline with a plain lazy `<img>` plus a caption and an *Open full size* link. It is deliberately **not** `next/image`: the file lives on Supabase Storage, and the image optimizer would have to proxy the cross-origin object through this app, which fails. The file is already served from a CDN, so it is loaded directly.
+- **Office document** (docx/pptx/xls) → a file card with the download action, because there is no browser preview.
+
 ## Design system
 
 All tokens live in `src/app/globals.css` as CSS variables exposed to Tailwind through `@theme inline`. No component should contain a raw hex colour.
