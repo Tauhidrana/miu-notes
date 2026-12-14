@@ -351,9 +351,3 @@ action — a new typed subject, the same name in a different case reusing it, th
 same name in another department creating a separate subject, replacing the
 file, unpublishing and deleting — and checks that no orphan object is left
 behind.
-
----
-
-## License
-
-Built for Bangladeshi diploma students. MIT licensed.
