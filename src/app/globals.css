@@ -3,46 +3,63 @@
 /*
  * MIU Notes design system.
  *
- * The palette is taken from the logo: a near-black ink (#0b1220) for text and
- * the royal blue (#1d4ed8 → #3b82f6) as the single accent. Everything else is
- * a neutral ramp, so the interface stays restrained and the content leads.
+ * The brand anchor is the logo: near-black ink (#111111) and a royal blue
+ * (#1F5EFF). Everything else is derived from those two, so the interface
+ * reads as one system rather than a collection of unrelated colours.
  *
  * Colours are declared as raw CSS variables and exposed to Tailwind through
  * the `@theme inline` block below, which is what lets the same token flip
  * between light and dark without any component knowing about the theme.
+ *
+ * The blue scale runs 50 -> 900. Every step is a real tint or shade of the
+ * brand blue, so a component can ask for "a bit lighter" without inventing a
+ * new colour. The greys carry a faint blue cast, which keeps a neutral
+ * surface from looking warm or muddy next to the accent.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   /* --- Brand ink and accent ------------------------------------------- */
-  --ink: #0b1220;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #eff4ff;
-  --accent-soft-strong: #dbe6ff;
+  --ink: #111111;
+  --accent: #1f5eff;
+  --accent-hover: #1747cc;
+  --accent-soft: #f4f7ff;
+  --accent-soft-strong: #e3ebff;
 
   /*
    * The text colour used on top of the accent colour.
    *
    * The accent is a deep blue in the light theme, so white text sits on it
-   * at 7.4:1. In the dark theme the accent becomes a light blue, where
-   * white text would only reach 2.5:1 — so the ink flips to near-black.
+   * at 5.1:1. In the dark theme the accent becomes a light blue, where
+   * white text would only reach 2.3:1 — so the ink flips to near-black.
    * One token keeps every accent button legible in both themes.
    */
   --on-accent: #ffffff;
+
+  /* --- Blue scale ------------------------------------------------------ */
+  --blue-50: #f4f7ff;
+  --blue-100: #e3ebff;
+  --blue-200: #c9d9ff;
+  --blue-300: #a3c0ff;
+  --blue-400: #7296ff;
+  --blue-500: #4a76ff;
+  --blue-600: #1f5eff;
+  --blue-700: #1747cc;
+  --blue-800: #1739a3;
+  --blue-900: #173080;
 
   /* --- Neutrals -------------------------------------------------------- */
   --bg: #ffffff;
   --bg-subtle: #f7f9fc;
   --bg-raised: #ffffff;
-  --bg-inset: #f1f5f9;
-  --text: #0b1220;
-  --text-muted: #5b6b82;
-  --text-subtle: #8494a8;
+  --bg-inset: #f1f4f9;
+  --text: #111111;
+  --text-muted: #55627a;
+  --text-subtle: #7b879e;
   --text-inverse: #ffffff;
-  --border: #e4e9f0;
-  --border-strong: #cfd8e3;
+  --border: #e6eaf1;
+  --border-strong: #cfd7e3;
 
   /* --- Status ---------------------------------------------------------- */
   --success: #047857;
@@ -55,11 +72,12 @@
   --info-soft: #f0f9ff;
 
   /* --- Elevation ------------------------------------------------------- */
-  --shadow-xs: 0 1px 2px 0 rgb(11 18 32 / 0.04);
-  --shadow-sm: 0 1px 3px 0 rgb(11 18 32 / 0.06), 0 1px 2px -1px rgb(11 18 32 / 0.04);
-  --shadow-md: 0 4px 12px -2px rgb(11 18 32 / 0.08), 0 2px 6px -2px rgb(11 18 32 / 0.04);
-  --shadow-lg: 0 12px 28px -6px rgb(11 18 32 / 0.12), 0 4px 10px -4px rgb(11 18 32 / 0.05);
-  --shadow-xl: 0 24px 48px -12px rgb(11 18 32 / 0.16);
+  --shadow-xs: 0 1px 2px 0 rgb(17 17 17 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(17 17 17 / 0.06), 0 1px 2px -1px rgb(17 17 17 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(17 17 17 / 0.08), 0 2px 6px -2px rgb(17 17 17 / 0.04);
+  --shadow-lg: 0 12px 28px -6px rgb(17 17 17 / 0.12), 0 4px 10px -4px rgb(17 17 17 / 0.05);
+  --shadow-xl: 0 24px 48px -12px rgb(17 17 17 / 0.16);
+  --shadow-brand: 0 8px 24px -8px rgb(31 94 255 / 0.35);
 
   /* --- Motion ---------------------------------------------------------- */
   --duration-fast: 120ms;
@@ -70,8 +88,8 @@
   --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
 
   /* --- Layout ---------------------------------------------------------- */
-  --header-height: 60px;
-  --tabbar-height: 60px;
+  --header-height: 64px;
+  --tabbar-height: 64px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -86,20 +104,31 @@
 }
 
 .dark {
-  --ink: #f8fafc;
-  --accent: #60a5fa;
-  --accent-hover: #93c5fd;
-  --accent-soft: #16233d;
-  --accent-soft-strong: #1d2f4f;
+  --ink: #f6f8fb;
+  --accent: #7aa2ff;
+  --accent-hover: #93b4ff;
+  --accent-soft: #16213c;
+  --accent-soft-strong: #1d2b4d;
   --on-accent: #0b1220;
+
+  --blue-50: #16213c;
+  --blue-100: #1d2b4d;
+  --blue-200: #24355c;
+  --blue-300: #2f4574;
+  --blue-400: #4a68a8;
+  --blue-500: #6d8ede;
+  --blue-600: #7aa2ff;
+  --blue-700: #93b4ff;
+  --blue-800: #b3caff;
+  --blue-900: #dbe6ff;
 
   --bg: #0b1220;
   --bg-subtle: #0f172a;
   --bg-raised: #131c2e;
   --bg-inset: #1a2438;
   --text: #e8eef7;
-  --text-muted: #9aabc2;
-  --text-subtle: #6f8098;
+  --text-muted: #9aa9c0;
+  --text-subtle: #71809a;
   --text-inverse: #0b1220;
   --border: #1f2b40;
   --border-strong: #2d3b54;
@@ -118,6 +147,7 @@
   --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.3);
   --shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.55), 0 4px 10px -4px rgb(0 0 0 / 0.35);
   --shadow-xl: 0 24px 48px -12px rgb(0 0 0 / 0.6);
+  --shadow-brand: 0 8px 24px -8px rgb(122 162 255 / 0.35);
 
   color-scheme: dark;
 }
@@ -153,6 +183,19 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
 
+  /* The blue scale, exposed so components can pick a tint without
+     reaching for an arbitrary hex value. */
+  --color-blue-50: var(--blue-50);
+  --color-blue-100: var(--blue-100);
+  --color-blue-200: var(--blue-200);
+  --color-blue-300: var(--blue-300);
+  --color-blue-400: var(--blue-400);
+  --color-blue-500: var(--blue-500);
+  --color-blue-600: var(--blue-600);
+  --color-blue-700: var(--blue-700);
+  --color-blue-800: var(--blue-800);
+  --color-blue-900: var(--blue-900);
+
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
@@ -163,6 +206,7 @@
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
+  --shadow-brand: var(--shadow-brand);
 
   --font-sans: var(--font-sans);
   --font-bengali: var(--font-bengali);

@@ -55,6 +55,14 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
     asChild?: boolean;
     /** Shows a spinner and blocks interaction while an action runs. */
     loading?: boolean;
+    /**
+     * A ref to the underlying element.
+     *
+     * React 19 passes `ref` as a normal prop, so it is declared here rather
+     * than being forwarded by hand. The type matches the `asChild` case,
+     * where the styles are applied to a child element instead.
+     */
+    ref?: React.Ref<HTMLButtonElement>;
   };
 
 export function Button({

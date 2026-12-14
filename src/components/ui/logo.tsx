@@ -6,106 +6,81 @@ import { SITE } from "@/lib/constants";
 /**
  * The brand logo.
  *
- * Four source files are used:
+ * Every variant is derived from `public/logo.png` by
+ * `scripts/generate-logo-assets.mjs`, which crops the original artwork and
+ * removes its white background. The design itself is never redrawn.
  *
- *   `miu-logo-horizontal.svg`      the mark and the NOTES wordmark side by side
- *   `miu-logo-horizontal-dark.svg` the same, with the ink swapped to white
- *   `miu-mark.svg`                 the icon-only crop
- *   `miu-mark-dark.svg`            the same, with the ink swapped to white
+ *   `logo-wordmark.png`  the "Miu" wordmark on a transparent background —
+ *                       used in the header, where the tagline would be
+ *                       unreadable at that size
+ *   `logo-full.png`      the wordmark plus the "The Divine Light Guides Us."
+ *                       tagline — used on the hero, the footer and the admin
+ *                       login page, where there is room for it
  *
- * The horizontal lockup exists because the official artwork stacks the
- * wordmark underneath the mark. In a 36-pixel header that makes the wordmark
- * about six pixels tall — too small to read. Setting the two side by side
- * keeps every element legible without redrawing, recolouring or stretching
- * any part of the logo.
- *
- * The dark variants are separate files rather than one file plus a CSS
- * filter, because a filter would also recolour the blue swoosh. Swapping the
- * whole file leaves the blue exactly as the designer drew it.
- *
- * Every image declares an explicit width and height, so the space is
- * reserved before the file arrives and the layout never shifts.
+ * The intrinsic sizes below must match the pixels of the files. Next.js
+ * reserves the layout box from these numbers while the browser paints the
+ * file at its own size, so a mismatch clips the artwork or leaves a gap.
  */
 
-type LogoVariant = "full" | "mark" | "horizontal";
+export type LogoVariant = "wordmark" | "full";
 
 /**
- * The intrinsic size of each source file.
+ * The intrinsic size of each source file, in pixels.
  *
- * These must match the `width`/`height` attributes of the SVG exactly.
- * Next.js reserves the layout box from these numbers while the browser paints
- * the file at its own intrinsic size, so a mismatch clips the artwork: a box
- * narrower than the file cuts off the right-hand end of the wordmark.
+ * These must match the files `scripts/generate-logo-assets.mjs` writes.
+ * Next.js reserves the layout box from these numbers while the browser
+ * paints the file at its own size, so a mismatch clips the artwork or
+ * leaves a gap.
  */
 const SOURCE_SIZE: Record<LogoVariant, { width: number; height: number }> = {
-  full: { width: 1080, height: 680 },
-  horizontal: { width: 760, height: 150 },
-  mark: { width: 448, height: 188 },
+  wordmark: { width: 672, height: 251 },
+  full: { width: 672, height: 314 },
 };
 
 /** The source file for each variant. */
-const SOURCE_FILE: Record<LogoVariant, { light: string; dark: string }> = {
-  full: {
-    light: "/brand/miu-logo-full.svg",
-    dark: "/brand/miu-logo-full-dark.svg",
-  },
-  horizontal: {
-    light: "/brand/miu-logo-horizontal.svg",
-    dark: "/brand/miu-logo-horizontal-dark.svg",
-  },
-  mark: {
-    light: "/brand/miu-mark.svg",
-    dark: "/brand/miu-mark-dark.svg",
-  },
+const SOURCE_FILE: Record<LogoVariant, string> = {
+  wordmark: "/brand/logo-wordmark.png",
+  full: "/brand/logo-full.png",
 };
 
+/**
+ * The logo image.
+ *
+ * `className` sizes the image itself, so `h-10` produces a forty-pixel-tall
+ * logo rather than a forty-pixel-tall box with the artwork at an arbitrary
+ * size inside it.
+ *
+ * `sizes` tells Next.js how wide the image will actually be drawn, so it
+ * serves a small file instead of the full-resolution one. The header logo is
+ * about 110px wide on a phone and 150px on a desktop, so the `w` hint is
+ * much smaller than the source — which is what keeps the logo from
+ * dominating the page weight.
+ */
 export function Logo({
-  variant = "horizontal",
+  variant = "wordmark",
   className,
   priority = false,
+  sizes = "(max-width: 640px) 110px, 150px",
 }: {
-  /** `horizontal` shows the lockup, `mark` shows the icon only. */
   variant?: LogoVariant;
   className?: string;
   priority?: boolean;
+  /** The rendered width, used to pick the right image size. */
+  sizes?: string;
 }) {
   const size = SOURCE_SIZE[variant];
 
   return (
     <Image
-      src={SOURCE_FILE[variant].light}
+      src={SOURCE_FILE[variant]}
       alt={`${SITE.fullName} logo`}
       width={size.width}
       height={size.height}
       priority={priority}
-      // The light file is hidden in the dark theme; the dark file takes over.
-      className={cn("w-auto object-contain dark:hidden", className)}
-    />
-  );
-}
-
-/**
- * The dark-theme counterpart of {@link Logo}.
- *
- * Both are rendered and the theme picks one, so the swap happens in CSS
- * without a flash and without a hydration mismatch.
- */
-export function LogoDark({
-  variant = "horizontal",
-  className,
-}: {
-  variant?: LogoVariant;
-  className?: string;
-}) {
-  const size = SOURCE_SIZE[variant];
-
-  return (
-    <Image
-      src={SOURCE_FILE[variant].dark}
-      alt=""
-      width={size.width}
-      height={size.height}
-      className={cn("hidden w-auto object-contain dark:block", className)}
+      sizes={sizes}
+      // `contain` keeps the artwork at its own proportions. The width is
+      // left to the class so the logo scales with its container.
+      className={cn("h-auto w-auto object-contain", className)}
     />
   );
 }
@@ -113,18 +88,19 @@ export function LogoDark({
 /**
  * The logo wrapped in a link to the homepage.
  *
- * `className` sizes the image, not the link, so a caller can say `h-8` and
- * get an eight-pixel-tall logo rather than an eight-pixel-tall anchor.
+ * `className` is applied to the image, so a caller can say `h-9` and get a
+ * nine-pixel-tall logo rather than a nine-pixel-tall anchor.
  */
 export function LogoLink({
-  variant = "horizontal",
+  variant = "wordmark",
   className,
   priority = false,
+  sizes,
 }: {
   variant?: LogoVariant;
-  /** Applied to the image itself, so the size is set on the asset. */
   className?: string;
   priority?: boolean;
+  sizes?: string;
 }) {
   return (
     <Link
@@ -132,8 +108,12 @@ export function LogoLink({
       aria-label={`${SITE.fullName} — home`}
       className="inline-flex shrink-0 items-center rounded-lg transition-opacity hover:opacity-80"
     >
-      <Logo variant={variant} priority={priority} className={className} />
-      <LogoDark variant={variant} className={className} />
+      <Logo
+        variant={variant}
+        priority={priority}
+        sizes={sizes}
+        className={className}
+      />
     </Link>
   );
 }
