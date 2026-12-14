@@ -161,48 +161,74 @@ export default async function NotePage({ params }: PageProps) {
           />
         </div>
       ) : (
-        <div className="mt-6 flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-line bg-bg-subtle px-6 py-16 text-center">
-          <span
-            aria-hidden="true"
-            className="flex size-14 items-center justify-center rounded-xl bg-bg-raised text-muted shadow-xs"
-          >
-            {isImage ? (
-              <ImageIcon className="size-7" strokeWidth={1.75} />
-            ) : (
-              <FileText className="size-7" strokeWidth={1.75} />
-            )}
-          </span>
-          <div>
-            <p className="font-semibold text-ink">
-              Preview for {typeLabel} files is not available in the browser
-            </p>
-            <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">
-              {isImage
-                ? "Open the image in a new tab to view it full size."
-                : "Download the file and open it in the app you normally use."}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {isImage ? (
-              <a
-                href={fileUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-11 items-center rounded-xl border border-line bg-bg-raised px-4 text-sm font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent"
+        <div className="mt-6">
+          {isImage ? (
+            /*
+             * An image is shown inline. It goes through next/image so it is
+             * scaled down on a phone instead of forcing the page sideways,
+             * and the full size is still one tap away.
+             */
+            <figure className="overflow-hidden rounded-xl border border-line bg-bg-raised shadow-xs">
+              {/*
+                A plain image element rather than `next/image`.
+                The file lives on Supabase Storage, and the image optimizer
+                would have to proxy it through this app — which fails for a
+                cross-origin object. The file is already served from a CDN,
+                so it is loaded directly.
+              */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={fileUrl}
+                alt={note.title}
+                loading="lazy"
+                className="h-auto w-full bg-white object-contain"
+              />
+              <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
+                <span className="text-[13px] text-muted">
+                  {typeLabel} image · {formatBytes(note.file_size)}
+                </span>
+                <a
+                  href={fileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line px-3.5 text-[13px] font-semibold text-ink transition-colors hover:border-accent/40 hover:text-accent"
+                >
+                  <ImageIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                  Open full size
+                </a>
+              </figcaption>
+            </figure>
+          ) : (
+            /*
+             * An office document has no browser preview, so the page shows a
+             * file card with the download action instead of an empty box.
+             */
+            <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-line bg-bg-subtle px-6 py-16 text-center">
+              <span
+                aria-hidden="true"
+                className="flex size-14 items-center justify-center rounded-xl bg-bg-raised text-muted shadow-xs"
               >
-                Open image
-              </a>
-            ) : null}
-            <DownloadCounter noteId={note.id}>
-              <a
-                href={fileDownloadUrl}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
-              >
-                <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                Download file
-              </a>
-            </DownloadCounter>
-          </div>
+                <FileText className="size-7" strokeWidth={1.75} />
+              </span>
+              <div>
+                <p className="font-semibold text-ink">
+                  Preview for {typeLabel} files is not available in the browser
+                </p>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">
+                  Download the file and open it in the app you normally use.
+                </p>
+              </div>
+              <DownloadCounter noteId={note.id}>
+                <a
+                  href={fileDownloadUrl}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+                >
+                  <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                  Download {typeLabel}
+                </a>
+              </DownloadCounter>
+            </div>
+          )}
         </div>
       )}
 
