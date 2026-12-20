@@ -3,6 +3,7 @@ import { inter, hindSiliguri } from "@/lib/fonts";
 import { SITE } from "@/lib/constants";
 import { ThemeProvider, themeInitScript } from "@/components/theme-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 /**
@@ -114,6 +115,7 @@ export default function RootLayout({
           {children}
           <ServiceWorkerRegistrar />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
