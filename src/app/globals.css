@@ -530,3 +530,125 @@ body {
     right: 0;
   }
 }
+
+/* --- 3D subject book cards -------------------------------------------- */
+
+.book-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
+}
+
+.book-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 176px;
+  background:
+    radial-gradient(circle at 50% 70%, rgb(31 94 255 / 0.12), transparent 58%);
+  pointer-events: none;
+}
+
+.book-card:hover {
+  transform: translateY(-6px);
+  border-color: rgb(31 94 255 / 0.32);
+  box-shadow: var(--shadow-lg);
+}
+
+.book-stage {
+  position: relative;
+  height: 176px;
+  perspective: 900px;
+  perspective-origin: 50% 40%;
+}
+
+.book-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 148px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(17 17 17 / 0.16);
+  filter: blur(8px);
+  transform: translateX(-50%);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.book-3d {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 112px;
+  height: 136px;
+  transform: translateX(-50%) rotateY(-18deg) rotateX(4deg);
+  transform-style: preserve-3d;
+  transition: transform var(--duration-slow) var(--ease-spring);
+}
+
+.book-cover,
+.book-pages,
+.book-spine {
+  position: absolute;
+  border-radius: 5px 10px 10px 5px;
+}
+
+.book-cover {
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 10px 12px 12px;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.12), transparent 36%),
+    var(--accent);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow:
+    inset 3px 0 0 rgb(255 255 255 / 0.13),
+    12px 16px 24px rgb(31 94 255 / 0.24);
+  transform: translateZ(10px);
+}
+
+.book-pages {
+  inset: 5px -8px 5px 8px;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(90deg, #fdfdfd 0 3px, #dfe5ef 3px 4px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 8px 10px 18px rgb(17 17 17 / 0.12);
+  transform: translateZ(-2px) rotateY(-2deg);
+}
+
+.book-spine {
+  left: -13px;
+  top: 2px;
+  width: 18px;
+  height: 132px;
+  z-index: 4;
+  background: var(--accent-hover);
+  box-shadow: inset -3px 0 5px rgb(17 17 17 / 0.16);
+  transform: rotateY(74deg) translateZ(1px);
+  transform-origin: right;
+}
+
+.book-spine span {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  color: var(--on-accent);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  transform: translateX(-50%) rotate(-90deg);
+}
+
+.book-card:hover .book-3d {
+  transform: translateX(-50%) rotateY(-8deg) rotateX(1deg) translateY(-5px);
+}
+
+.book-card:hover .book-shadow {
+  transform: translateX(-50%) scaleX(0.88);
+}

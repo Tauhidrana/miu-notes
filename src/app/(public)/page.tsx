@@ -109,20 +109,37 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {notes.map((note, index) => (
             <article
               key={note.id}
-              className="group min-w-0 overflow-hidden rounded-2xl border border-line bg-bg-raised p-4 shadow-xs transition-all duration-[var(--duration-base)] hover:-translate-y-1 hover:border-accent/30 hover:shadow-lg"
+              className="book-card group min-w-0 rounded-2xl border border-line bg-bg-raised p-4 shadow-xs"
             >
-              <div className="mb-5 flex items-start justify-between gap-3">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-accent-soft text-accent transition-transform duration-[var(--duration-base)] group-hover:-rotate-3 group-hover:scale-105">
-                  <BookOpen aria-hidden="true" className="size-5" strokeWidth={1.75} />
-                </span>
-                <span className="tabular text-xs font-bold text-subtle">{String(index + 1).padStart(2, "0")}</span>
+              <div className="book-stage" aria-hidden="true">
+                <div className="book-shadow" />
+                <div className="book-3d">
+                  <div className="book-spine">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                  <div className="book-pages" />
+                  <div className="book-cover">
+                    <div className="flex items-center justify-between">
+                      <span className="flex size-9 items-center justify-center rounded-lg bg-bg-raised/95 text-accent shadow-sm">
+                        <BookOpen className="size-4" strokeWidth={2} />
+                      </span>
+                      <span className="text-[9px] font-black tracking-[0.16em] text-on-accent/80">MIU</span>
+                    </div>
+                    <div className="mt-auto">
+                      <span className="block h-1 w-9 rounded-full bg-on-accent/70" />
+                      <span className="mt-3 block max-w-[12ch] text-sm font-black leading-tight text-on-accent">
+                        {note.title}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <h3 className="min-h-12 text-[15px] font-bold leading-snug text-ink sm:text-base">{note.title}</h3>
-              <div className="mt-5 grid grid-cols-2 gap-2">
+              <h3 className="mt-4 min-h-12 text-[15px] font-bold leading-snug text-ink sm:text-base">{note.title}</h3>
+              <div className="mt-4 grid grid-cols-2 gap-2">
                 <a
                   href={note.driveLink}
                   target="_blank"
