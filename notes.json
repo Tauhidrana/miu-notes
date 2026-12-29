@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "title": "Mathematics-1",
+    "driveLink": "https://drive.google.com/file/d/16pYrzWXHopTYcXw8EJirYPlr2ue6eKEl/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=16pYrzWXHopTYcXw8EJirYPlr2ue6eKEl"
+  },
+  {
+    "id": 2,
+    "title": "Mathematics-2",
+    "driveLink": "https://drive.google.com/file/d/1IKzLbaaQYUcn8JYa3ITq_Rg5z79Mhu9p/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1IKzLbaaQYUcn8JYa3ITq_Rg5z79Mhu9p"
+  },
+  {
+    "id": 3,
+    "title": "Mathematics-3",
+    "driveLink": "https://drive.google.com/file/d/1kNkQnDdkDGmQOvTLyxuGsUUPP1ZSqvYI/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1kNkQnDdkDGmQOvTLyxuGsUUPP1ZSqvYI"
+  },
+  {
+    "id": 4,
+    "title": "Physics-1",
+    "driveLink": "https://drive.google.com/file/d/1UgtV_wpeUXDbge68-9O4saMr3aa2HYWw/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1UgtV_wpeUXDbge68-9O4saMr3aa2HYWw"
+  },
+  {
+    "id": 5,
+    "title": "Physics-2",
+    "driveLink": "https://drive.google.com/file/d/1Q0cEIPBTZJeGZCMivkTi_oKcpZT3Nco2/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1Q0cEIPBTZJeGZCMivkTi_oKcpZT3Nco2"
+  },
+  {
+    "id": 6,
+    "title": "Chemistry",
+    "driveLink": "https://drive.google.com/file/d/1U5XaEGHfubosOgjO7tJLgha-_AZUMG0T/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1U5XaEGHfubosOgjO7tJLgha-_AZUMG0T"
+  },
+  {
+    "id": 7,
+    "title": "Basic Electricity",
+    "driveLink": "https://drive.google.com/file/d/1lXMn4oRSFUD-JAzl2aP5DQg4peN0oByC/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1lXMn4oRSFUD-JAzl2aP5DQg4peN0oByC"
+  },
+  {
+    "id": 8,
+    "title": "Basic Electronics",
+    "driveLink": "https://drive.google.com/file/d/1AnrOOU0zo0LeyK-dfKSve2k0F0lRKZ-S/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1AnrOOU0zo0LeyK-dfKSve2k0F0lRKZ-S"
+  },
+  {
+    "id": 9,
+    "title": "Social Science",
+    "driveLink": "https://drive.google.com/file/d/1h7EuGGf3ECnSHdGh3iakVZZzV6u-Rd97/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1h7EuGGf3ECnSHdGh3iakVZZzV6u-Rd97"
+  },
+  {
+    "id": 10,
+    "title": "English-1 (Grammar)",
+    "driveLink": "https://drive.google.com/file/d/1DInuyTMHopXSYV1Yoae7vH2pr9dBphYB/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1DInuyTMHopXSYV1Yoae7vH2pr9dBphYB"
+  },
+  {
+    "id": 11,
+    "title": "English-1 (written)",
+    "driveLink": "https://drive.google.com/file/d/1CMBg6B4pOHizsmAYNphqoJ3kSUhB5cP-/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1CMBg6B4pOHizsmAYNphqoJ3kSUhB5cP-"
+  },
+  {
+    "id": 12,
+    "title": "Digital Electronics-1",
+    "driveLink": "https://drive.google.com/file/d/1RQSiPMKVTSlkvvVtGMQQTiFC4zUjPPg6/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1RQSiPMKVTSlkvvVtGMQQTiFC4zUjPPg6"
+  },
+  {
+    "id": 13,
+    "title": "It support",
+    "driveLink": "https://drive.google.com/file/d/1DWnOpIQT7ovDQYoL7sKVlE7D26zbEcts/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1DWnOpIQT7ovDQYoL7sKVlE7D26zbEcts"
+  },
+  {
+    "id": 14,
+    "title": "Python Programming",
+    "driveLink": "https://drive.google.com/file/d/1Ipq8kLnqE8JtisVHd6T93LCvlFqJjbjh/view",
+    "downloadLink": "https://drive.google.com/uc?export=download&id=1Ipq8kLnqE8JtisVHd6T93LCvlFqJjbjh"
+  }
+]
