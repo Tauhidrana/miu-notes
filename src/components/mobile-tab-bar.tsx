@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Home, LayoutGrid, Search } from "lucide-react";
+import { Home, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,9 +18,7 @@ export function MobileTabBar() {
 
   const tabs = [
     { href: "/", label: "Home", Icon: Home },
-    { href: "/departments", label: "Subjects", Icon: LayoutGrid },
     { href: "/search", label: "Search", Icon: Search },
-    { href: "/recent", label: "Recent", Icon: Clock },
   ];
 
   return (
@@ -28,7 +26,7 @@ export function MobileTabBar() {
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 backdrop-blur-xl md:hidden"
     >
-      <ul className="grid grid-cols-4 pb-[env(safe-area-inset-bottom,0px)]">
+      <ul className="grid grid-cols-2 pb-[env(safe-area-inset-bottom,0px)]">
         {tabs.map(({ href, label, Icon }) => {
           const isActive =
             href === "/" ? pathname === "/" : pathname.startsWith(href);

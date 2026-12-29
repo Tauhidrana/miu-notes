@@ -1,7 +1,6 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
-import { RecoveryRedirect } from "@/components/recovery-redirect";
 
 /**
  * Layout for all public (student-facing) pages.
@@ -25,7 +24,6 @@ export default function PublicLayout({
         Skip to content
       </a>
 
-      <RecoveryRedirect />
       <SiteHeader />
 
       <main id="main" className="flex-1 pb-[calc(var(--tabbar-height)+1rem)] md:pb-0">

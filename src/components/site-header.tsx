@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Clock, LayoutGrid, Menu, Search, X } from "lucide-react";
+import { LayoutGrid, Menu, Search, X } from "lucide-react";
 import { LogoLink } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,7 @@ import { cn } from "@/lib/utils";
  */
 
 const NAV = [
-  { href: "/departments", label: "Departments", Icon: LayoutGrid },
-  { href: "/recent", label: "Recent", Icon: Clock },
+  { href: "/search", label: "Search", Icon: Search },
 ];
 
 export function SiteHeader() {
