@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LayoutGrid, Menu, Search, X } from "lucide-react";
 import { LogoLink } from "@/components/ui/logo";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -162,8 +161,6 @@ function HeaderBody({
             <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
           </Link>
 
-          <ThemeToggle compact className="hidden sm:inline-flex" />
-
           <Button
             ref={menuButtonRef}
             variant="ghost"
@@ -231,10 +228,6 @@ function HeaderBody({
                 })}
               </ul>
 
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4 sm:hidden">
-                <span className="text-sm font-medium text-muted">Appearance</span>
-                <ThemeToggle />
-              </div>
             </nav>
           </div>
         </>

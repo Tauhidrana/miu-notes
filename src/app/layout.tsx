@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { inter, hindSiliguri } from "@/lib/fonts";
 import { SITE } from "@/lib/constants";
-import { ThemeProvider, themeInitScript } from "@/components/theme-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -89,10 +88,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
-  ],};
+  themeColor: "#ffffff",
+};
 
 export default function RootLayout({
   children,
@@ -103,18 +100,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${hindSiliguri.variable} h-full`}
     >
-      <head>
-        {/*
-          Applies the saved theme before the first paint, so a visitor who
-          prefers dark mode never sees a flash of the light theme.
-        */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
+      <head />
       <body className="flex min-h-full flex-col bg-bg text-ink antialiased">
-        <ThemeProvider>
-          {children}
-          <ServiceWorkerRegistrar />
-        </ThemeProvider>
+        {children}
+        <ServiceWorkerRegistrar />
         <Analytics />
       </body>
     </html>

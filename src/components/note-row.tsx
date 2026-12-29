@@ -56,7 +56,7 @@ export function NoteRow({
           className={cn(
             "hidden size-11 shrink-0 items-center justify-center rounded-xl text-xs font-bold sm:flex",
             isPdf
-              ? "bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400"
+              ? "bg-rose-50 text-rose-600"
               : "bg-accent-soft text-accent",
           )}
         >

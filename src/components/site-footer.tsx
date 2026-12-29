@@ -69,29 +69,6 @@ export function SiteFooter() {
               </ul>
             </nav>
 
-            <nav aria-label="Account">
-              <h2 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-ink">
-                Account
-              </h2>
-              <ul className="space-y-3 text-sm text-muted">
-                <li>
-                  <Link
-                    href="/admin"
-                    className="inline-flex min-h-8 items-center transition-colors hover:text-accent"
-                  >
-                    Admin sign in
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/admin/reset-password"
-                    className="inline-flex min-h-8 items-center transition-colors hover:text-accent"
-                  >
-                    Reset password
-                  </Link>
-                </li>
-              </ul>
-            </nav>
           </div>
         </div>
 
