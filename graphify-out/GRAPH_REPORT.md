@@ -1,17 +1,16 @@
-# Graph Report - miu-notes  (2026-12-14)
+# Graph Report - miu-notes  (2026-12-29)
 
 ## Corpus Check
-- 117 files · ~533,113 words
+- 120 files · ~525,822 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 185 file(s) not represented in the graph (top: .bcmap 168, .pfb 10, (none) 2)
 
 ## Summary
-- 4082 nodes · 10528 edges · 178 communities (96 shown, 82 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 60 edges (avg confidence: 0.85)
+- 4114 nodes · 8692 edges · 468 communities (122 shown, 346 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 47 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `72fffe0d`
+- Built from commit: `a31d5175`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,254 +22,520 @@
 - dependencies
 - devDependencies
 - compilerOptions
-- constants.ts
+- types.ts
+- data.ts
 - cn
-- next
-- global-search.tsx
-- createClientServer
+- .pickPlatformItem
+- proxy.ts
 - MIU Notes
 - test-note-flow.mjs
 - test-upload-lifecycle.mjs
 - pdf.worker.min.mjs
-- test-session.mjs
+- readLocalEnv
+- info
+- .constructor
 - PartialEvaluator
-- OptionObject
-- .getOperatorList
-- sa
+- AbortException
 - test-typed-subject.mjs
-- ContentObject
+- valueToHtml
 - check-tamper.mjs
 - Stream
-- Area
-- screenshot.mjs
+- getRelevant
+- test-session.mjs
 - Commands
 - test-note-lifecycle.mjs
-- opencode.json
-- .has
-- check-overflow.mjs
-- FlateStream
-- AlternateCS
+- plugins
+- .getRaw
+- pdf-viewer.tsx
+- .getBytes
+- constants.ts
 - verify-routes.mjs
 - sw.js
 - vercel.json
 - configure-supabase-auth.mjs
-- XFAObjectArray
+- getStringOption
 - MathClamp
 - not-found-page/page.tsx
 - FontSelector
 - Template
-- CFF
-- DeviceCmykCS
-- ExData
-- Intersector
-- PageArea
-- B
-- Border
-- CalGrayCS
+- .duplicateFirstGlyph
+- notes-table.tsx
+- DecodeStream
+- ariaLabel
+- CipherTransformFactory
+- bytesToString
+- XFAObjectArray
+- .decode
 - DeviceGrayCS
 - GlobalColorSpaceCache
-- Linear
-- Margin
-- Occur
+- IdentityCMap
+- 20260101000000_init_schema.sql
+- NetworkPdfManager
 - Overflow
 - ConfigNamespace
-- StringObject
+- ConnectionSetNamespace
 - .toString
 - LocaleSetNamespace
 - TemplateNamespace
-- template_Pattern
-- PDFEditor
+- new/page.tsx
+- .get
 - ExclGroup
-- stringToBytes
+- calculateSHA512
 - .push
-- Option01
-- getStringOption
-- .getBytes
+- AddSilentPrint
+- getInteger
+- .ensureBuffer
 - .success
 - XFAObject
 - .getTextContent
-- IntegerObject
-- XhtmlObject
-- shadow
+- AdjustData
+- XhtmlNamespace
+- Catalog
 - unreachable
 - Solid
-- Value
-- Stipple
-- .get
+- getMeasurement
+- 20260101000200_rpc_functions.sql
+- Annotation
+- XRef
 - .getObj
-- parseCMap
 - .process
 - Util
-- TimeSlotManager
+- .constructor
 - PsWasmCompiler
-- FormatError
+- .parse
 - PDFDocument
 - ColorSpace
 - CFFCompiler
 - CMap
 - ButtonWidgetAnnotation
-- .create
-- assert
+- Dict
+- PDFImage
 - .checkAndRepair
-- .fallbackToSystemFont
-- Parser
+- cn
+- .getByte
 - .extractCidKeyedFontProgram
-- Bind
-- .write
+- .fallbackToSystemFont
+- .getUint16
 - find
 - BasePDFStream
-- Dict
+- .setIfName
 - Binder
-- LabCS
+- assert
 - .constructor
 - MessageHandler
-- .getUint16
+- JpegError
 - .add
-- BaseLocalCache
+- .getByName
 - WasmImage
 - Builder
-- Certificates
+- .[lf]
 - Jbig2Stream
-- SimpleDOMNode
-- Comb
-- .constructPostScript
+- SimpleXMLParser
+- ast_Parser
+- .parse
 - ChunkedStream
 - DeviceRgbCS
 - XMLParserBase
-- Connect
-- t
-- .wrap
 - CharCodeMap
-- Encodings
-- .constructor
+- t
+- Type1Font
+- ToUnicodeMap
+- .isUsable
+- OperatorList
 - setupDoc
 - GlobalImageCache
-- EncryptData
+- RefSet
 - XmlObject
 - ChunkedStreamManager
 - TextMeasure
 - generate-logo-assets.mjs
-- EncryptionMethods
-- ImageResizer
-- Keep
+- 20260101000100_enable_rls.sql
+- .createImageData
+- AES128Cipher
 - Font
 - SingleIntersector
-- JpegImage
+- ColorSpaceUtils
 - NullOptimizer
 - CalRGBCS
-- CFFDict
-- PasswordEdit
+- .createTables
+- EvaluatorPreprocessor
 - JpegStream
 - BasePDFStreamReader
-- Color
-- Datasets
-- Signature
+- FontFinder
+- DatasetsNamespace
+- vercel-env.mjs
 - XFAFactory
 - XFAAttribute
-- Signing
+- smoke-test.mjs
 - package.json
 - calculateSHA256
-- SubjectDNs
+- CFFIndex
 - lexer_Lexer
-- .parse
-- WorkerTask
-- BaseShading
-- SimpleGlyph
-- template_Font
-- MetadataParser
+- .create
+- .createDocumentHandler
+- createImage
+- Contour
+- passArray8ToWasm0
+- SimpleDOMNode
+- TranslatedFont
 - CFFStrings
+- PDFFunctionFactory
 - TextState
-- XFAParser
+- check-admin-rls.mjs
 - AnnotationBorderStyle
+- AppearanceStreamEvaluator
 - xdp_Xdp
-- Br
+- ContentObject
+- Ui
 - Root
 - PSStackBasedInterpreter
-- signature_Signature
-- Stylesheet
+- SignatureNamespace
+- StylesheetNamespace
 - Traverse
-- ImageEdit
-- BasePdfManager
+- Assist
+- BehaviorOverride
+- LocalPdfManager
+- Body
+- Datasets
+- datasets_Data
 - EvalState
-- InfoUtils
+- Empty
+- shadow
 - Name
+- EquateRange
+- Exclude
+- fonts_Glyph
+- Html
+- LocalFunctionCache
+- LocalTilingPatternCache
+- Packets
+- PageRange
+- PatternCS
+- Range
+- Record
+- RegionalImageCache
+- Relevant
+- Rename
+- SignatureWidgetAnnotation
+- SubjectDN
+- .convert
+- UnknownNamespace
+- ValidateApprovalSignatures
+- Variables
+- Window
+- XdpNamespace
+- (protected)/layout.tsx
+- [slug]/page.tsx
+- [subjectId]/page.tsx
+- public.subject_counts_by_department
+- public.promote_admin_if_allowlisted
+- eslint
+- eslint.config.mjs
+- next.config.ts
+- @radix-ui/react-dialog
+- react
+- react-dom
+- @supabase/supabase-js
+- sharp
+- Acrobat
+- Acrobat7
+- ADBE_JSConsole
+- ADBE_JSDebugger
+- AddViewerPreferences
+- AdobeExtensionLevel
+- Agent
+- AlwaysEmbed
+- Amd
+- Attributes
+- AutoSave
+- Base
+- BindItems
+- Bookend
+- Cache
+- CalendarSymbols
+- Certificate
+- CFFCharset
+- CFFEncoding
+- CFFHeader
+- Change
+- Common
+- Compression
+- CompressLogicalStructure
+- CompressObjectStream
+- Config
+- config_Encrypt
+- config_Encryption
+- config_FontInfo
+- config_Message
+- config_Picture
+- config_Script
+- config_Template
+- config_Validate
+- Conformance
+- connection_set_Uri
+- ConnectionSet
+- ContentCopy
+- Copies
+- Creator
+- CurrencySymbols
+- CurrentPage
+- Data
+- DataHandler
+- DatePatterns
+- DateTimeSymbols
+- Day
+- Debug
+- DefaultUi
+- Desc
+- Destination
+- DigestMethod
+- DNLMarkerError
+- DocumentAssembly
+- DocumentData
+- Driver
+- DuplexOption
+- DynamicRender
+- EffectiveInputPolicy
+- EffectiveOutputPolicy
+- Embed
+- Encoding
+- Encrypt
+- EncryptionLevel
+- EncryptionMethod
+- Enforce
+- EOIMarkerError
+- Era
+- EraNames
+- ExcludeNS
+- ExObject
+- Extras
+- FlipLabel
+- Format
+- FormatError
+- FormFieldFilling
+- GroupParent
+- IfEmpty
+- IncludeXDPContent
+- IncrementalLoad
+- IncrementalMerge
+- Interactive
+- InvalidPDFException
+- Jbig2Error
+- Jog
+- JpxError
+- Layout
+- Level
+- Li
+- Linearized
+- LinkAnnotation
+- LocalColorSpaceCache
+- Locale
+- locale_set_Locale
+- locale_set_LocaleSet
+- LocaleSet
+- LocalGStateCache
+- LocalImageCache
+- Log
+- MapElement
+- MediumInfo
+- Meridiem
+- MeridiemNames
+- Message
+- Messaging
+- MissingDataException
+- Mode
+- ModifyAnnots
+- Month
+- MsgId
+- NameAttr
+- NameTree
+- NeverEmbed
+- NullStream
+- NumberOfCopies
+- NumberPatterns
+- NumberSymbols
+- NumberTree
+- Oid
+- ol
+- OpenAction
+- Operation
+- Option01
+- Option10
+- Output
+- OutputBin
+- OutputXSL
+- Overprint
+- PageData
+- Pagination
+- PaginationOverride
+- ParserEOFException
+- Part
+- PasswordException
+- Pcl
+- Pdf
+- Pdfa
+- PDFWorkerStream
+- Permissions
+- PickTrayByPDFSize
+- Picture
+- PlaintextMetadata
+- Presence
+- Present
+- Print
+- PrinterName
+- PrintHighQuality
+- PrintScaling
+- Producer
+- Proto
+- Ps
+- PsBinaryNode
+- PsBlock
+- PsConstNode
+- PsIf
+- PsIfElse
+- PsNode
+- PsNumber
+- PsOperator
+- PsProgram
+- PsTernaryNode
+- PsUnaryNode
+- QCMS
+- Reason
+- RefElement
+- RenderPolicy
+- ResponseException
+- RootElement
+- RunScripts
+- ScriptModel
+- SetProperty
+- Severity
+- signature_Signature
+- SilentPrint
+- SoapAction
+- SoapAddress
+- Span
+- SquigglyAnnotation
+- StartNode
+- StartPage
+- StrikeOutAnnotation
+- StringObject
+- StringStream
+- StructElement
+- Stylesheet
+- Sub
+- SubmitFormat
+- SubmitUrl
+- SubsetBelow
+- Sup
+- SuppressBanner
+- Tagged
+- Threshold
+- TimePatterns
+- To
+- Token
+- ToolTip
+- Trace
+- Transform
+- Traversal
+- Type
+- TypeFace
+- TypeFaces
+- ul
+- UnderlineAnnotation
+- UnknownErrorException
+- Uri
+- ValidationMessaging
+- Version
+- ViewerPreferences
+- WebClient
+- Whitespace
+- WsdlAddress
+- WsdlConnection
+- Xdc
+- Xdp
+- XmlConnection
+- XRefEntryException
+- XRefParseException
+- XsdConnection
+- Xsl
+- Zpl
+- public.departments
+- public.notes
+- public.subjects
+- public.subjects
 
 ## God Nodes (most connected - your core abstractions)
-1. `XFAObject` - 207 edges
-2. `warn()` - 175 edges
-3. `ConfigNamespace` - 141 edges
-4. `TemplateNamespace` - 115 edges
-5. `shadow()` - 107 edges
-6. `FormatError` - 90 edges
-7. `getStringOption()` - 85 edges
-8. `XFAObjectArray` - 66 edges
-9. `next` - 54 edges
-10. `Catalog` - 53 edges
+1. `warn()` - 173 edges
+2. `ConfigNamespace` - 141 edges
+3. `TemplateNamespace` - 115 edges
+4. `shadow()` - 107 edges
+5. `getStringOption()` - 85 edges
+6. `Catalog` - 52 edges
+7. `PDFEditor` - 51 edges
+8. `unreachable()` - 45 edges
+9. `cn()` - 45 edges
+10. `XFAObject` - 44 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Deployment` --references--> `main()`  [INFERRED]
-  AGENTS.md → scripts/test-typed-subject.mjs
-- `Brand assets` --references--> `Logo()`  [INFERRED]
-  AGENTS.md → src/components/ui/logo.tsx
-- `Brand assets` --references--> `LogoLink()`  [INFERRED]
-  AGENTS.md → src/components/ui/logo.tsx
 - `togglePublish()` --calls--> `setNotePublished()`  [EXTRACTED]
   src/components/admin/edit-note-form.tsx → src/app/admin/actions.ts
-- `signIn()` --calls--> `createTestSession()`  [EXTRACTED]
-  scripts/screenshot.mjs → scripts/lib/test-session.mjs
+- `togglePublished()` --calls--> `setNotePublished()`  [EXTRACTED]
+  src/components/admin/notes-table.tsx → src/app/admin/actions.ts
+- `remove()` --calls--> `deleteNote()`  [EXTRACTED]
+  src/components/admin/notes-table.tsx → src/app/admin/actions.ts
+- `handleReset()` --calls--> `requestPasswordReset()`  [EXTRACTED]
+  src/components/admin/login-form.tsx → src/app/admin/actions.ts
+- `Skeleton()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/surface.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (178 total, 82 thin omitted)
+## Communities (468 total, 346 thin omitted)
 
 ### Community 0 - "actions.ts"
-Cohesion: 0.11
-Nodes (47): AdminAuthError, createDepartment(), createNote(), createSubject(), deleteDepartment(), deleteNote(), deleteSubject(), DepartmentInput (+39 more)
+Cohesion: 0.10
+Nodes (45): AdminAuthError, createDepartment(), createNote(), createSubject(), deleteDepartment(), deleteNote(), deleteSubject(), DepartmentInput (+37 more)
 
 ### Community 1 - "edit-note-form.tsx"
-Cohesion: 0.14
-Nodes (27): AdminNewNotePage(), instant, metadata, AddNoteForm(), acceptFile(), runUpload(), submit(), StepHeading() (+19 more)
+Cohesion: 0.09
+Nodes (31): metadata, AddNoteForm(), acceptFile(), runUpload(), submit(), SubjectSuggestion, EditNoteForm(), saveMetadata() (+23 more)
 
 ### Community 2 - "MIU Notes — agent guide"
-Cohesion: 0.12
-Nodes (15): Brand rules, Deployment, Design system, Folder structure, graphify, Grid tracks, MIU Notes — agent guide, Next.js upgrade reminders (+7 more)
+Cohesion: 0.10
+Nodes (19): Brand assets, Brand rules, Deployment, Deployment, Design system, Folder structure, graphify, Grid tracks (+11 more)
 
 ### Community 3 - "app/layout.tsx"
-Cohesion: 0.15
-Nodes (15): metadata, RootLayout(), viewport, ServiceWorkerRegistrar(), syncThemeColor(), systemTheme(), Theme, THEME_COLORS (+7 more)
+Cohesion: 0.14
+Nodes (15): src_app_globals, metadata, viewport, ServiceWorkerRegistrar(), syncThemeColor(), systemTheme(), Theme, THEME_COLORS (+7 more)
 
 ### Community 4 - "dependencies"
-Cohesion: 0.15
-Nodes (13): dependencies, class-variance-authority, clsx, lucide-react, next, pdfjs-dist, @radix-ui/react-dialog, @radix-ui/react-slot (+5 more)
+Cohesion: 0.11
+Nodes (19): class-variance-authority, clsx, lucide-react, next, dependencies, class-variance-authority, clsx, lucide-react (+11 more)
 
 ### Community 5 - "devDependencies"
-Cohesion: 0.17
-Nodes (12): devDependencies, eslint, eslint-config-next, lighthouse, playwright, sharp, tailwindcss, @tailwindcss/turbopack (+4 more)
+Cohesion: 0.11
+Nodes (19): eslint-config-next, lighthouse, devDependencies, eslint-config-next, lighthouse, playwright, tailwindcss, @tailwindcss/turbopack (+11 more)
 
 ### Community 6 - "compilerOptions"
+Cohesion: 0.07
+Nodes (28): dom, dom.iterable, esnext, **/*.mts, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules (+20 more)
+
+### Community 7 - "types.ts"
+Cohesion: 0.10
+Nodes (29): EditNotePage(), instant, metadata, PageProps, AdminNotesPage(), instant, metadata, PageProps (+21 more)
+
+### Community 8 - "data.ts"
 Cohesion: 0.11
-Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
+Nodes (20): generateMetadata(), generateStaticParams(), instant, NotePage(), PageProps, HomePage(), metadata, instant (+12 more)
 
-### Community 7 - "constants.ts"
+### Community 9 - "cn"
 Cohesion: 0.09
-Nodes (30): EditNotePage(), instant, metadata, PageProps, GET(), instant, NotePage(), PageProps (+22 more)
+Nodes (20): AdminNav(), AdminNavRail(), LINKS, GoogleSignInButton(), DepartmentCard(), MobileTabBar(), SiteFooter(), HeaderBody() (+12 more)
 
-### Community 8 - "cn"
-Cohesion: 0.08
-Nodes (54): DepartmentsPage(), instant, metadata, DepartmentNoteCount(), DepartmentPage(), generateMetadata(), instant, PageProps (+46 more)
-
-### Community 9 - "next"
-Cohesion: 0.06
-Nodes (47): Brand assets, nextConfig, class-variance-authority, lucide-react, next, react, requestPasswordReset(), signIn() (+39 more)
-
-### Community 10 - "global-search.tsx"
-Cohesion: 0.15
-Nodes (12): instant, metadata, PageProps, SearchPage(), EMPTY_RECENT, GlobalSearch(), notifyRecentChanged(), readRecentSearches() (+4 more)
-
-### Community 11 - "createClientServer"
-Cohesion: 0.08
-Nodes (33): @supabase/ssr, AdminDepartmentsPage(), instant, metadata, AdminNotesPage(), instant, metadata, PageProps (+25 more)
+### Community 10 - ".pickPlatformItem"
+Cohesion: 0.12
+Nodes (5): FileSpec, getSoundFormat(), MediaAnnotation, RichMediaAnnotation, ScreenAnnotation
 
 ### Community 12 - "MIU Notes"
 Cohesion: 0.10
@@ -278,355 +543,383 @@ Nodes (20): 1. Install dependencies, 2. Configure the environment, 3. Apply the 
 
 ### Community 13 - "test-note-flow.mjs"
 Cohesion: 0.12
-Nodes (12): createDisposableUser(), callAction(), cleanupNotes, cleanupObjects, cleanupSubjects, discoverActionId(), env, findActionIds() (+4 more)
+Nodes (12): deleteUserById(), callAction(), cleanupNotes, cleanupObjects, cleanupSubjects, discoverActionId(), env, findActionIds() (+4 more)
 
 ### Community 14 - "test-upload-lifecycle.mjs"
 Cohesion: 0.12
-Nodes (9): deleteUserById(), actionBody, cleanupPaths, created, env, largeBody, mediumBody, noteRow (+1 more)
+Nodes (10): createDisposableUser(), scripts_lib_test_session_supabase_url, actionBody, cleanupPaths, created, env, largeBody, mediumBody (+2 more)
 
 ### Community 15 - "pdf.worker.min.mjs"
 Cohesion: 0.01
-Nodes (172): a, Aa, af, al, an, ar, as, ba (+164 more)
+Nodes (174): Aa, af, al, an, ar, as, ba, bc (+166 more)
 
-### Community 16 - "test-session.mjs"
-Cohesion: 0.07
-Nodes (24): adminJwtHeaders, env, serviceHeaders, adminHeaders, env, probes, adminHeaders, [email, password] (+16 more)
+### Community 16 - "readLocalEnv"
+Cohesion: 0.12
+Nodes (11): adminHeaders, env, probes, adminHeaders, [email, password], env, existing, profile (+3 more)
 
-### Community 17 - "PartialEvaluator"
+### Community 17 - "info"
 Cohesion: 0.15
-Nodes (10): adjustWidths(), Bn, getStandardFontName(), getXfaFontDict(), getXfaFontName(), ir, isKnownFontName(), normalizeFontName() (+2 more)
+Nodes (10): adjustWidths(), Bn, getStandardFontName(), getXfaFontDict(), getXfaFontName(), info(), ir, isKnownFontName() (+2 more)
 
-### Community 18 - "OptionObject"
-Cohesion: 0.02
-Nodes (36): ADBE_JSConsole, ADBE_JSDebugger, Attributes, AutoSave, config_Validate, Conformance, Destination, DigestMethod (+28 more)
+### Community 18 - ".constructor"
+Cohesion: 0.20
+Nodes (5): Barcode, getKeyword(), getRatio(), OptionObject, Submit
 
-### Community 19 - ".getOperatorList"
-Cohesion: 0.05
-Nodes (21): addCachedImageOps(), argIsDict(), CheckedOperatorList, DummyShading, getColorConversionBatchSize(), getTilingPatternIR(), getTransformMatrix(), IccColorSpace (+13 more)
-
-### Community 20 - "sa"
-Cohesion: 0.11
-Nodes (9): AbortException, DNLMarkerError, EOIMarkerError, InvalidPDFException, JpxError, ParserEOFException, ResponseException, sa (+1 more)
+### Community 19 - "PartialEvaluator"
+Cohesion: 0.12
+Nodes (11): addCachedImageOps(), argIsDict(), CheckedOperatorList, DummyShading, getTilingPatternIR(), isPDFFunction(), normalizeBlendMode(), PartialEvaluator (+3 more)
 
 ### Community 21 - "test-typed-subject.mjs"
-Cohesion: 0.22
-Nodes (9): Deployment, Local environment, check(), [email, password], env, main(), publicClient, purgeProbes() (+1 more)
+Cohesion: 0.28
+Nodes (7): check(), [email, password], env, main(), publicClient, purgeProbes(), service
 
-### Community 22 - "ContentObject"
-Cohesion: 0.02
-Nodes (22): AlwaysEmbed, BehaviorOverride, BooleanElement, ContentObject, DateElement, DateTime, Decimal, DefaultTypeface (+14 more)
+### Community 22 - "valueToHtml"
+Cohesion: 0.06
+Nodes (9): BooleanElement, DateElement, DateTime, Decimal, Float, Integer, Text, Time (+1 more)
 
 ### Community 23 - "check-tamper.mjs"
 Cohesion: 0.33
 Nodes (6): adminHeaders, adminJwtHeaders, anonHeaders, env, rest(), snapshot()
 
-### Community 25 - "Area"
-Cohesion: 0.14
-Nodes (3): Area, getContainedChildren(), SubformSet
+### Community 25 - "getRelevant"
+Cohesion: 0.06
+Nodes (8): Area, Border, ContentArea, getContainedChildren(), getRelevant(), PageArea, SubformSet, Value
 
-### Community 26 - "screenshot.mjs"
-Cohesion: 0.12
-Nodes (11): lighthouse, outDir, ADMIN_ROUTES, outDir, PUBLIC_ROUTES, signIn(), WIDTHS, auth (+3 more)
+### Community 26 - "test-session.mjs"
+Cohesion: 0.11
+Nodes (16): createValidAbsoluteUrl(), ADMIN_ROUTES, ROUTES, WIDTHS, authCookieName(), createTestSession(), encodeSessionCookie(), env (+8 more)
 
 ### Community 28 - "test-note-lifecycle.mjs"
 Cohesion: 0.33
 Nodes (3): adminHeaders, anonHeaders, env
 
-### Community 30 - ".has"
-Cohesion: 0.07
-Nodes (18): addPageDict(), parseNestedOrder(), parseOnOff(), parseOrder(), appendIfJavaScriptDict(), _collectAction(), _collectJS(), fetchRemoteDest() (+10 more)
+### Community 29 - "plugins"
+Cohesion: 0.40
+Nodes (4): plugins, $schema, @dietrichgebert/ponytail, @tarquinen/opencode-dcp@latest
 
-### Community 31 - "check-overflow.mjs"
-Cohesion: 0.18
-Nodes (8): pdfjs-dist, playwright, ADMIN_ROUTES, ROUTES, WIDTHS, PdfPageCanvas(), draw(), load()
+### Community 30 - ".getRaw"
+Cohesion: 0.09
+Nodes (8): addPageDict(), addPageError(), _collectJS(), deepCompare(), isRefsEqual(), StructTreeRoot, updateXFA(), XRefWrapper
+
+### Community 31 - "pdf-viewer.tsx"
+Cohesion: 0.15
+Nodes (7): PdfDocument, PdfDocumentView(), PdfLoadingTask, PdfPageCanvas(), draw(), PdfViewer(), ZOOM_STEPS
+
+### Community 33 - "constants.ts"
+Cohesion: 0.11
+Nodes (15): metadata, metadata, LoginForm(), handleReset(), handleSubmit(), Logo(), LogoVariant, SOURCE_FILE (+7 more)
+
+### Community 36 - "vercel.json"
+Cohesion: 0.50
+Nodes (3): sin1, regions, $schema
 
 ### Community 37 - "configure-supabase-auth.mjs"
 Cohesion: 0.40
-Nodes (3): redirectList, redirectUrls, token
+Nodes (4): ref_node_child_process, redirectList, redirectUrls, token
 
-### Community 38 - "XFAObjectArray"
+### Community 38 - "getStringOption"
 Cohesion: 0.02
-Nodes (35): Acrobat, Agent, CalendarSymbols, Common, Config, config_FontInfo, ConnectionSet, Data (+27 more)
+Nodes (47): AppearanceFilter, BatchOutput, Bind, Calculate, Certificates, Compress, Connect, CurrencySymbol (+39 more)
 
 ### Community 39 - "MathClamp"
-Cohesion: 0.29
-Nodes (4): convertBlackAndWhiteToRGBA(), convertToRGBA(), IndexedCS, MathClamp()
+Cohesion: 0.15
+Nodes (4): Color, IndexedCS, isDefaultDecodeHelper(), MathClamp()
 
 ### Community 40 - "not-found-page/page.tsx"
-Cohesion: 0.39
-Nodes (5): NotFound(), instant, metadata, NoteNotFoundRoute(), NotFoundScreen()
+Cohesion: 0.32
+Nodes (3): instant, metadata, NotFoundScreen()
 
-### Community 57 - "ConfigNamespace"
-Cohesion: 0.02
-Nodes (28): Acrobat7, Cache, Compression, config_Encryption, config_Message, config_Script, config_Template, ConfigNamespace (+20 more)
+### Community 44 - "notes-table.tsx"
+Cohesion: 0.19
+Nodes (16): BLANK, DepartmentRow, Filters, Dialog, DialogClose, DialogContent(), EmptyState(), Badge() (+8 more)
 
-### Community 58 - "StringObject"
-Cohesion: 0.02
-Nodes (37): Amd, Base, Certificate, config_Picture, connection_set_Uri, ConnectionSetNamespace, Creator, EffectiveInputPolicy (+29 more)
+### Community 45 - "DecodeStream"
+Cohesion: 0.10
+Nodes (3): DecodeStream, DecryptStream, JpxStream
+
+### Community 46 - "ariaLabel"
+Cohesion: 0.14
+Nodes (7): ariaLabel(), ChoiceList, DateTimeEdit, Image, isRequired(), NumericEdit, TextEdit
+
+### Community 47 - "CipherTransformFactory"
+Cohesion: 0.17
+Nodes (3): ARCFourCipher, calculateMD5(), CipherTransformFactory
+
+### Community 48 - "bytesToString"
+Cohesion: 0.24
+Nodes (4): bytesToString(), CipherTransform, getFontFileType(), isTrueTypeCollectionFile()
+
+### Community 50 - ".decode"
+Cohesion: 0.15
+Nodes (3): CCITTFaxStream, JBig2CCITTFaxImage, JpxImage
+
+### Community 53 - "IdentityCMap"
+Cohesion: 0.17
+Nodes (3): createBuiltInCMap(), extendCMap(), IdentityCMap
+
+### Community 54 - "20260101000000_init_schema.sql"
+Cohesion: 0.26
+Nodes (10): public.set_updated_at, public.departments, public.notes, public.profiles, public.subjects, auth.users, trg_departments_updated_at, trg_notes_updated_at (+2 more)
 
 ### Community 59 - ".toString"
-Cohesion: 0.07
-Nodes (14): computeIDs(), DocumentData, escapePDFName(), getIndexes(), getSizeInBytes(), incrementalUpdate(), MurmurHash3_64, Ref (+6 more)
+Cohesion: 0.08
+Nodes (11): parseNestedOrder(), parseOnOff(), parseOrder(), computeIDs(), getIndexes(), incrementalUpdate(), MurmurHash3_64, Ref (+3 more)
 
-### Community 60 - "LocaleSetNamespace"
-Cohesion: 0.05
-Nodes (13): CurrencySymbol, DatePattern, DateTimeSymbols, Day, Era, locale_set_Locale, LocaleSetNamespace, Meridiem (+5 more)
+### Community 62 - "new/page.tsx"
+Cohesion: 0.22
+Nodes (9): AdminNewNotePage(), instant, metadata, DEPARTMENT_ICONS, DepartmentIcon, FALLBACK_DEPARTMENT_ICON, getDepartmentIcon(), TONES (+1 more)
 
-### Community 61 - "TemplateNamespace"
-Cohesion: 0.02
-Nodes (30): AppearanceFilter, Arc, Assist, Barcode, BindItems, Break, BreakAfter, BreakBefore (+22 more)
-
-### Community 63 - "PDFEditor"
-Cohesion: 0.09
-Nodes (3): PageData, PDFEditor, writeObject()
+### Community 63 - ".get"
+Cohesion: 0.08
+Nodes (8): adjustMapping(), getInheritableProperty(), isName(), PDFEditor, stringToBytes(), StructTreePage, utf8PasswordToBytes(), writeObject()
 
 ### Community 64 - "ExclGroup"
 Cohesion: 0.10
 Nodes (6): addHTML(), createLine(), ExclGroup, flushHTML(), getAvailableSpace(), Subform
 
-### Community 65 - "stringToBytes"
-Cohesion: 0.05
-Nodes (25): AES128Cipher, AES256Cipher, AESBaseCipher, ARCFourCipher, calculateMD5(), calculateSHA384(), calculateSHA512(), ch() (+17 more)
+### Community 65 - "calculateSHA512"
+Cohesion: 0.10
+Nodes (14): AESBaseCipher, calculateSHA384(), calculateSHA512(), ch(), isArrayEqual(), littleSigma(), littleSigmaPrime(), maj() (+6 more)
 
 ### Community 66 - ".push"
 Cohesion: 0.06
-Nodes (18): addChildren(), AnnotationFactory, AppearanceStreamEvaluator, addPageError(), createDataNode(), DefaultAppearanceEvaluator, encodeToXmlString(), generateFont() (+10 more)
+Nodes (24): addChildren(), appendIfJavaScriptDict(), createDataNode(), escapePDFName(), fetchRemoteDest(), readOpenTypeHeader(), generateFont(), getFamilyName() (+16 more)
 
-### Community 67 - "Option01"
-Cohesion: 0.03
-Nodes (20): AddSilentPrint, AddViewerPreferences, Change, CompressLogicalStructure, config_Encrypt, ContentCopy, DocumentAssembly, Embed (+12 more)
+### Community 68 - "getInteger"
+Cohesion: 0.04
+Nodes (23): Arc, Break, BreakAfter, BreakBefore, Comb, config_Area, DayNames, Equate (+15 more)
 
-### Community 68 - "getStringOption"
-Cohesion: 0.08
-Nodes (11): Filter, getFloat(), getInteger(), getKeyword(), getMeasurement(), getRatio(), getRelevant(), getStringOption() (+3 more)
-
-### Community 69 - ".getBytes"
-Cohesion: 0.06
-Nodes (10): Ascii85Stream, AsciiHexStream, DecodeStream, DecryptStream, JpxStream, LZWStream, NullStream, PredictorStream (+2 more)
+### Community 69 - ".ensureBuffer"
+Cohesion: 0.10
+Nodes (6): Ascii85Stream, AsciiHexStream, LZWStream, PredictorStream, RunLengthStream, StreamsSequenceStream
 
 ### Community 70 - ".success"
-Cohesion: 0.08
-Nodes (31): applyAssist(), ariaLabel(), CheckButton, checkDimensions(), ChoiceList, computeBbox(), Corner, createWrapper() (+23 more)
-
-### Community 71 - "XFAObject"
-Cohesion: 0.02
-Nodes (20): BatchOutput, Bookend, Compress, config_Area, CurrencySymbols, Encrypt, Equate, Fill (+12 more)
+Cohesion: 0.11
+Nodes (21): applyAssist(), checkDimensions(), computeBbox(), createWrapper(), fixDimensions(), getBorderDims(), handleBreak(), handleOverflow() (+13 more)
 
 ### Community 72 - ".getTextContent"
-Cohesion: 0.24
-Nodes (15): addFakeSpaces(), appendEOL(), applyInverseRotation(), buildTextContentItem(), closePendingMarkedContentItems(), compareWithLastPosition(), ensureTextContentItem(), flushTextContentItem() (+7 more)
+Cohesion: 0.19
+Nodes (16): Intersector, addFakeSpaces(), appendEOL(), applyInverseRotation(), buildTextContentItem(), closePendingMarkedContentItems(), compareWithLastPosition(), ensureTextContentItem() (+8 more)
 
-### Community 73 - "IntegerObject"
-Cohesion: 0.05
-Nodes (13): AdjustData, AdobeExtensionLevel, CompressObjectStream, Copies, CurrentPage, IntegerObject, Level, MsgId (+5 more)
-
-### Community 74 - "XhtmlObject"
-Cohesion: 0.06
-Nodes (11): Body, Html, Li, ol, P, Span, Sub, Sup (+3 more)
-
-### Community 75 - "shadow"
-Cohesion: 0.05
-Nodes (12): Catalog, CmykICCBasedCS, collectActions(), ColorSpaceUtils, createValidAbsoluteUrl(), decodeString(), FeatureTest, sanitizeTTProgram() (+4 more)
+### Community 75 - "Catalog"
+Cohesion: 0.08
+Nodes (3): Catalog, fetchDest(), NameOrNumberTree
 
 ### Community 76 - "unreachable"
+Cohesion: 0.07
+Nodes (7): BasePdfManager, BasePDFStreamRangeReader, BaseShading, BaseStream, Pattern, RadialAxialShading, unreachable()
+
+### Community 78 - "getMeasurement"
 Cohesion: 0.08
-Nodes (8): BasePDFStreamRangeReader, BaseStream, bytesToString(), getFontFileType(), isTrueTypeCollectionFile(), Pattern, PatternCS, unreachable()
+Nodes (14): Caption, CheckButton, Corner, Draw, Edge, Field, fixTextIndent(), getMeasurement() (+6 more)
 
-### Community 78 - "Value"
-Cohesion: 0.09
-Nodes (6): Caption, Draw, Field, Image, _setValue(), Value
+### Community 79 - "20260101000200_rpc_functions.sql"
+Cohesion: 0.33
+Nodes (6): public.admin_dashboard_stats(), public.department_note_counts(), public.search_notes(), public.departments, public.notes, public.subjects
 
-### Community 80 - ".get"
-Cohesion: 0.06
-Nodes (11): Annotation, fetchDest(), FileAttachmentAnnotation, FileSpec, getRgbColor(), getSoundFormat(), getInt(), MediaAnnotation (+3 more)
+### Community 80 - "Annotation"
+Cohesion: 0.08
+Nodes (5): Annotation, getPdfColorArray(), getQuadPoints(), getRgbColor(), MarkupAnnotation
 
-### Community 81 - ".getObj"
-Cohesion: 0.11
-Nodes (4): Lexer, toHexDigit(), XRef, XRefEntryException
-
-### Community 82 - "parseCMap"
-Cohesion: 0.30
-Nodes (13): expectInt(), expectString(), extendCMap(), isCmd(), parseBfChar(), parseBfRange(), parseCidChar(), parseCidRange() (+5 more)
+### Community 82 - ".getObj"
+Cohesion: 0.24
+Nodes (14): expectInt(), expectString(), isCmd(), Linearization, getInt(), parseBfChar(), parseBfRange(), parseCidChar() (+6 more)
 
 ### Community 83 - ".process"
-Cohesion: 0.11
-Nodes (8): addHex(), BinaryCMapReader, BinaryCMapStream, createBuiltInCMap(), hexToInt(), hexToStr(), IdentityCMap, incHex()
+Cohesion: 0.18
+Nodes (6): addHex(), BinaryCMapReader, BinaryCMapStream, hexToInt(), hexToStr(), incHex()
+
+### Community 85 - ".constructor"
+Cohesion: 0.13
+Nodes (8): getColorConversionBatchSize(), getTransformMatrix(), isNumberArray(), lookupMatrix(), lookupNormalRect(), lookupRect(), parseShadingFunction(), TimeSlotManager
 
 ### Community 86 - "PsWasmCompiler"
-Cohesion: 0.07
-Nodes (19): ast_Parser, encodeASCIIString(), PsBinaryNode, PsBlock, PsConstNode, PsIf, PsIfElse, PsJsCompiler (+11 more)
+Cohesion: 0.11
+Nodes (7): encodeASCIIString(), PsJsCompiler, PSStackToTree, PsWasmCompiler, section(), unsignedLEB128(), vec()
 
-### Community 87 - "FormatError"
-Cohesion: 0.13
-Nodes (8): CFFEncoding, CFFFDSelect, CFFParser, parseOperand(), FormatError, looksLikeUnsigned16BitNegative(), recoverSigned16BitBBox(), removeCharStringBytes()
-
-### Community 88 - "PDFDocument"
-Cohesion: 0.08
-Nodes (4): handleSetFont(), PDFDocument, validateCSSFont(), XRefParseException
-
-### Community 90 - "CFFCompiler"
-Cohesion: 0.14
-Nodes (3): CFFCompiler, CFFIndex, CFFOffsetTracker
-
-### Community 92 - "ButtonWidgetAnnotation"
-Cohesion: 0.14
-Nodes (5): ButtonWidgetAnnotation, ChoiceWidgetAnnotation, deepCompare(), getInheritableProperty(), isRefsEqual()
-
-### Community 93 - ".create"
-Cohesion: 0.06
-Nodes (22): CaretAnnotation, CircleAnnotation, FreeTextAnnotation, getModificationDate(), getPdfColorArray(), getQuadPoints(), HighlightAnnotation, LineAnnotation (+14 more)
-
-### Community 94 - "assert"
+### Community 87 - ".parse"
 Cohesion: 0.16
-Nodes (6): assert(), PDFImage, sumOpaqueRow(), sumPreblendedRow(), sumTransparentRow(), toRomanNumerals()
+Nodes (7): CFFDict, CFFParser, parseOperand(), looksLikeUnsigned16BitNegative(), parseIndex(), recoverSigned16BitBBox(), removeCharStringBytes()
+
+### Community 89 - "ColorSpace"
+Cohesion: 0.11
+Nodes (3): AlternateCS, ColorSpace, DefaultAppearanceEvaluator
+
+### Community 93 - "Dict"
+Cohesion: 0.12
+Nodes (6): Dict, getModificationDate(), HighlightAnnotation, PopupAnnotation, stringToAsciiOrUTF16BE(), stringToUTF16String()
+
+### Community 94 - "PDFImage"
+Cohesion: 0.16
+Nodes (5): DeviceRgbaCS, PDFImage, sumOpaqueRow(), sumPreblendedRow(), sumTransparentRow()
 
 ### Community 95 - ".checkAndRepair"
-Cohesion: 0.13
-Nodes (17): adjustMapping(), createCmapTable(), createNameTable(), createOS2Table(), createPostscriptName(), createPostTable(), DataBuilder, readTableEntry() (+9 more)
+Cohesion: 0.10
+Nodes (20): createCmapTable(), createNameTable(), createOS2Table(), createPostscriptName(), createPostTable(), DataBuilder, readNameTable(), readTableEntry() (+12 more)
 
-### Community 96 - ".fallbackToSystemFont"
-Cohesion: 0.14
-Nodes (13): applyStandardFontGlyphMap(), buildMapping(), buildToFontChar(), cn, en, fs, getEncoding(), getUnicodeForGlyph() (+5 more)
+### Community 96 - "cn"
+Cohesion: 0.11
+Nodes (8): amendFallbackToUnicode(), buildMapping(), CFFFont, cn, en, getEncoding(), IdentityToUnicodeMap, type1FontGlyphMapping()
 
-### Community 97 - "Parser"
-Cohesion: 0.15
-Nodes (4): Cmd, EvaluatorPreprocessor, Parser, rememberToken()
+### Community 97 - ".getByte"
+Cohesion: 0.18
+Nodes (3): Cmd, Parser, rememberToken()
 
 ### Community 98 - ".extractCidKeyedFontProgram"
-Cohesion: 0.20
-Nodes (7): decrypt(), findBlock(), isHexDigit(), isSpecial(), isWhiteSpace(), Type1CharString, Type1Parser
+Cohesion: 0.15
+Nodes (8): decrypt(), findBlock(), isHexDigit(), isSpecial(), isWhiteSpace(), Lexer, toHexDigit(), Type1Parser
 
-### Community 100 - ".write"
-Cohesion: 0.12
-Nodes (4): CompositeGlyph, GlyfTable, Glyph, GlyphHeader
+### Community 99 - ".fallbackToSystemFont"
+Cohesion: 0.25
+Nodes (8): applyStandardFontGlyphMap(), buildToFontChar(), fs, getUnicodeForGlyph(), Gn, hn, recoverGlyphName(), zn
+
+### Community 100 - ".getUint16"
+Cohesion: 0.05
+Nodes (16): BrotliStream, CompositeGlyph, decodeScan(), decodeHuffman(), readBit(), receive(), receiveAndExtend(), findNextFileMarker() (+8 more)
 
 ### Community 101 - "find"
-Cohesion: 0.14
-Nodes (9): find(), FontFinder, getCurrentPara(), makeObj(), PageSet, selectFont(), serializeFontFamily(), setFontFamily() (+1 more)
+Cohesion: 0.19
+Nodes (8): find(), FontInfo, getCurrentPara(), PageSet, selectFont(), serializeFontFamily(), setFontFamily(), stripQuotes()
 
-### Community 102 - "BasePDFStream"
-Cohesion: 0.20
-Nodes (3): BasePDFStream, PDFWorkerStream, PDFWorkerStreamRangeReader
-
-### Community 103 - "Dict"
-Cohesion: 0.06
-Nodes (21): clearGlobalCaches(), codePointIter(), createImage(), createImageDict(), createPNGLikeImage(), createRawImage(), Dict, ErrorFont (+13 more)
+### Community 103 - ".setIfName"
+Cohesion: 0.07
+Nodes (13): ErrorFont, escapeString(), FakeUnicodeFont, FreeTextAnnotation, getPdfColor(), InkAnnotation, numberToString(), parseDefaultAppearance() (+5 more)
 
 ### Community 104 - "Binder"
 Cohesion: 0.21
-Nodes (5): Binder, createText(), DataHandler, makeMap(), searchNode()
+Nodes (4): Binder, createText(), makeMap(), searchNode()
+
+### Community 105 - "assert"
+Cohesion: 0.29
+Nodes (6): assert(), compileFontInfo(), writeBuffer(), encodeStrings(), toRomanNumerals(), writeStrings()
 
 ### Community 106 - ".constructor"
-Cohesion: 0.25
-Nodes (3): getB(), MeshShading, MeshStreamReader
+Cohesion: 0.18
+Nodes (5): buildMeshVertexData(), FunctionBasedShading, getB(), MeshShading, MeshStreamReader
 
 ### Community 107 - "MessageHandler"
-Cohesion: 0.22
-Nodes (3): MessageHandler, WorkerMessageHandler, wrapReason()
-
-### Community 108 - ".getUint16"
-Cohesion: 0.22
-Nodes (14): decodeScan(), decodeHuffman(), readBit(), receive(), receiveAndExtend(), findNextFileMarker(), readNameTable(), readOpenTypeHeader() (+6 more)
+Cohesion: 0.20
+Nodes (3): MessageHandler, PDFWorkerStreamReader, wrapReason()
 
 ### Community 109 - ".add"
-Cohesion: 0.10
-Nodes (16): compileCharString(), bezierCurveTo(), lineTo(), moveTo(), CompiledFont, compileGlyf(), lineTo(), moveTo() (+8 more)
+Cohesion: 0.11
+Nodes (14): CFFFDSelect, compileCharString(), bezierCurveTo(), lineTo(), moveTo(), compileGlyf(), lineTo(), moveTo() (+6 more)
 
-### Community 110 - "BaseLocalCache"
-Cohesion: 0.12
-Nodes (6): BaseLocalCache, LocalColorSpaceCache, LocalGStateCache, LocalImageCache, LocalTilingPatternCache, RegionalImageCache
+### Community 110 - ".getByName"
+Cohesion: 0.19
+Nodes (3): BaseLocalCache, CompiledFont, buildPath()
 
-### Community 111 - "WasmImage"
-Cohesion: 0.10
-Nodes (6): fetchBinaryData(), JBig2CCITTFaxImage, Jbig2Error, JpxImage, PDFWorkerStreamReader, WasmImage
+### Community 113 - ".[lf]"
+Cohesion: 0.29
+Nodes (4): a, Button, fixURL(), recoverJsURL()
 
-### Community 112 - "Builder"
+### Community 115 - "SimpleXMLParser"
 Cohesion: 0.15
-Nodes (4): Builder, Empty, n, UnknownNamespace
+Nodes (4): DatasetReader, decodeString(), parseXFAPath(), SimpleXMLParser
 
-### Community 115 - "SimpleDOMNode"
-Cohesion: 0.14
-Nodes (3): DatasetXMLParser, SimpleDOMNode, SimpleXMLParser
-
-### Community 117 - ".constructPostScript"
-Cohesion: 0.32
+### Community 117 - ".parse"
+Cohesion: 0.30
 Nodes (6): buildPostScriptWasmFunction(), interpolate(), parsePostScriptFunction(), PDFFunction, setArity(), toNumberArray()
 
+### Community 120 - "XMLParserBase"
+Cohesion: 0.11
+Nodes (3): DatasetXMLParser, XFAParser, XMLParserBase
+
 ### Community 122 - "t"
-Cohesion: 0.14
-Nodes (16): buildComponentData(), decodeBlock(), decodeMcu(), Ga(), receiveInstance(), getBlockBufferOffset(), getUint8ArrayMemory0(), passArray8ToWasm0() (+8 more)
+Cohesion: 0.27
+Nodes (10): decodeBlock(), decodeMcu(), Ga(), receiveInstance(), getBlockBufferOffset(), t, vo, Za() (+2 more)
 
-### Community 123 - ".wrap"
-Cohesion: 0.21
-Nodes (3): CFFCharset, CFFHeader, Type1Font
-
-### Community 124 - "CharCodeMap"
-Cohesion: 0.10
-Nodes (5): amendFallbackToUnicode(), CharCodeMap, CMapFactory, IdentityToUnicodeMap, ToUnicodeMap
+### Community 125 - ".isUsable"
+Cohesion: 0.29
+Nodes (3): CmykICCBasedCS, fetchSync(), __wbg_finalize_init()
 
 ### Community 127 - "setupDoc"
-Cohesion: 0.21
-Nodes (7): fetchSync(), NetworkPdfManager, ensureNotTerminated(), setupDoc(), onFailure(), onSuccess(), pdfManagerReady()
+Cohesion: 0.33
+Nodes (7): arrayBuffersToBytes(), WorkerMessageHandler, ensureNotTerminated(), setupDoc(), onFailure(), onSuccess(), pdfManagerReady()
 
 ### Community 132 - "TextMeasure"
-Cohesion: 0.23
-Nodes (3): I, layoutText(), TextMeasure
+Cohesion: 0.08
+Nodes (7): B, Br, I, layoutText(), P, TextMeasure, XhtmlObject
 
 ### Community 133 - "generate-logo-assets.mjs"
-Cohesion: 0.12
-Nodes (9): sharp, BOUNDS, brand, BRAND_BLUE, FULL, PAPER, root, source (+1 more)
+Cohesion: 0.10
+Nodes (13): ref_chrome_launcher, ref_node_fs, ref_node_path, ref_node_url, BOUNDS, brand, BRAND_BLUE, FULL (+5 more)
+
+### Community 134 - "20260101000100_enable_rls.sql"
+Cohesion: 0.33
+Nodes (4): public.handle_new_user, public.profiles, on_auth_user_created, public.is_admin()
+
+### Community 135 - ".createImageData"
+Cohesion: 0.21
+Nodes (3): convertBlackAndWhiteToRGBA(), convertToRGBA(), ImageResizer
 
 ### Community 137 - "Font"
-Cohesion: 0.19
-Nodes (5): convertCidString(), Font, fonts_Glyph, un, yn
+Cohesion: 0.25
+Nodes (4): convertCidString(), Font, un, yn
 
-### Community 142 - "CFFDict"
-Cohesion: 0.24
-Nodes (3): CFFDict, CFFPrivateDict, CFFTopDict
+### Community 141 - "CalRGBCS"
+Cohesion: 0.10
+Nodes (4): CalGrayCS, CalRGBCS, DeviceCmykCS, LabCS
 
-### Community 147 - "Datasets"
-Cohesion: 0.20
-Nodes (3): Datasets, datasets_Data, DatasetsNamespace
+### Community 148 - "vercel-env.mjs"
+Cohesion: 0.33
+Nodes (5): ref_node_os, auth, env, targets, variables
+
+### Community 151 - "smoke-test.mjs"
+Cohesion: 0.33
+Nodes (3): adminHeaders, anonHeaders, env
 
 ### Community 152 - "package.json"
-Cohesion: 0.08
-Nodes (23): eslintConfig, name, private, scripts, build, dev, lint, start (+15 more)
+Cohesion: 0.22
+Nodes (8): name, private, scripts, build, dev, lint, start, version
 
 ### Community 153 - "calculateSHA256"
-Cohesion: 0.31
-Nodes (8): calculate_sha256_ch(), calculate_sha256_littleSigma(), calculate_sha256_littleSigmaPrime(), calculate_sha256_maj(), calculate_sha256_sigma(), calculate_sha256_sigmaPrime(), calculateSHA256(), rotr()
+Cohesion: 0.27
+Nodes (9): calculate_sha256_ch(), calculate_sha256_littleSigma(), calculate_sha256_littleSigmaPrime(), calculate_sha256_maj(), calculate_sha256_sigma(), calculate_sha256_sigmaPrime(), calculateSHA256(), PDF17 (+1 more)
 
-### Community 156 - ".parse"
+### Community 157 - ".createDocumentHandler"
+Cohesion: 0.07
+Nodes (8): AnnotationFactory, _collectAction(), collectActions(), Page, finishWorkerTask(), getPassword(), loadDocument(), startWorkerTask()
+
+### Community 158 - "createImage"
+Cohesion: 0.50
+Nodes (5): createImage(), createImageDict(), createPNGLikeImage(), createRawImage(), paethPredictor()
+
+### Community 160 - "passArray8ToWasm0"
+Cohesion: 0.40
+Nodes (4): getUint8ArrayMemory0(), passArray8ToWasm0(), qcms_convert_array(), __wbg_get_imports()
+
+### Community 161 - "SimpleDOMNode"
 Cohesion: 0.17
-Nodes (3): CFFFont, FontRendererFactory, parseCff()
+Nodes (3): encodeToXmlString(), MetadataParser, SimpleDOMNode
 
-### Community 157 - "WorkerTask"
-Cohesion: 0.21
-Nodes (5): finishWorkerTask(), getPassword(), loadDocument(), startWorkerTask(), WorkerTask
+### Community 166 - "check-admin-rls.mjs"
+Cohesion: 0.40
+Nodes (3): adminJwtHeaders, env, serviceHeaders
 
-### Community 158 - "BaseShading"
-Cohesion: 0.25
-Nodes (4): BaseShading, buildMeshVertexData(), FunctionBasedShading, RadialAxialShading
+### Community 185 - "shadow"
+Cohesion: 0.19
+Nodes (3): FeatureTest, InfoUtils, shadow()
 
 ## Knowledge Gaps
-- **378 isolated node(s):** `eslintConfig`, `nextConfig`, `$schema`, `plugins`, `name` (+373 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1108 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **82 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **375 isolated node(s):** `eslintConfig`, `nextConfig`, `$schema`, `@dietrichgebert/ponytail`, `@tarquinen/opencode-dcp@latest` (+370 more)
+  These have ≤1 connection - possible missing edges or undocumented components.
+- **346 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `stringToPDFString()` connect `.has` to `stringToBytes`, `.push`, `shadow`, `ButtonWidgetAnnotation`, `.get`, `pdf.worker.min.mjs`, `Jbig2Stream`, `.getOperatorList`, `PDFDocument`, `CharCodeMap`, `.create`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Why does `TemplateNamespace` connect `TemplateNamespace` to `.createImageData`, `.getRaw`, `pdf.worker.min.mjs`?**
+  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+- **Why does `ConfigNamespace` connect `ConfigNamespace` to `.add`, `PsWasmCompiler`, `pdf.worker.min.mjs`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `stringToPDFString()` connect `.push` to `edit-note-form.tsx`, `.pickPlatformItem`, `Catalog`, `pdf.worker.min.mjs`, `Annotation`, `.decode`, `.toString`, `ButtonWidgetAnnotation`, `.createDocumentHandler`, `.getRaw`, `.get`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **What connects `eslintConfig`, `nextConfig`, `$schema` to the rest of the system?**
-  _378 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _375 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `actions.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11043771043771043 - nodes in this community are weakly interconnected._
-- **Why does `runUpload()` connect `edit-note-form.tsx` to `.get`, `actions.ts`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _Cohesion score 0.0965166908563135 - nodes in this community are weakly interconnected._
 - **Should `edit-note-form.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.1361344537815126 - nodes in this community are weakly interconnected._
-- **Why does `shadow()` connect `shadow` to `ImageResizer`, `Font`, `CFFDict`, `pdf.worker.min.mjs`, `JpegStream`, `.getOperatorList`, `.parse`, `.has`, `InfoUtils`, `.toString`, `PDFEditor`, `stringToBytes`, `.push`, `.getBytes`, `.success`, `unreachable`, `.get`, `Util`, `PDFDocument`, `ColorSpace`, `CFFCompiler`, `ButtonWidgetAnnotation`, `Parser`, `Dict`, `LabCS`, `.add`, `BaseLocalCache`, `WasmImage`, `Jbig2Stream`, `XMLParserBase`, `.constructor`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+  _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Should `MIU Notes — agent guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
